@@ -88,15 +88,15 @@
     }
   ],
   "files": {
-    ".claude-plugin/plugin.json": "9a2a6eb9f0e85360936ecefc1e8bce40e2c60bbf70fe9518dcc5adefc285bd36",
-    "VERSION": "9c65612e39d2c96cbdf45f3553f62e90a8952823e22872b3ca1ddcf156105dfb",
+    ".claude-plugin/plugin.json": "b83c03eda66787a4e3479a98e3ab02ac10c90d087c8aaa84e9571703a1c58131",
+    "VERSION": "ac466878608d7cbd7c12ceadb12b9cb60ed8b94e1f9d90b2de60439b0bf27ef4",
     "hooks/hooks.json": "032bb93a8920f0024af3af2611cc191572e2ed2b9ba9a9cb47bfd8cc46bd1a9f",
     "hooks/session-start.py": "d4a0731c6a5340502815b6f36a1e2ea4d5a6eda0b87d2ae2d70897a9eebd379d",
-    "lib/lasting_plans/__init__.py": "a3213c75d777ed2196de5a7c97ddd3fd9d029d8edb4a976fb9ee15eab709cf95",
+    "lib/lasting_plans/__init__.py": "ed32b3ac371a9bf8656f9f0d4843dc29c30f80b5c8e93caa7f55d417390ae5cb",
     "lib/lasting_plans/classify.py": "31274b54f82cc2f5ed2bd859f2a7da1ca06e1d604befdb0d1be920d7d28bacce",
     "lib/lasting_plans/cli.py": "180dd7686d46c837af55b1f179e3378b9fd43fe828bd40f1fa9b09e30d2cc8a3",
     "lib/lasting_plans/config.py": "e49cdd736cc5be8a420ae46c96a966ae56cd9556bddfb879bddf768be0d9722e",
-    "lib/lasting_plans/engine.py": "fa5155d2af67e7bf6e44d938fd7c2af5dfd582141a1289277b0210416c6b0a52",
+    "lib/lasting_plans/engine.py": "dec3ee3a6f44fce159c56b2539bcf675f2e4a8d9bcbfc8bf467971f444926b7d",
     "lib/lasting_plans/gitrepo.py": "4dc8c5c1e69f37bcec71f2b2b420bce23d3bd241387a6194a82ee6dddeaa8daf",
     "lib/lasting_plans/library.py": "2d4eab28bd40700bd4d639991e774082fd01cf9f39c6b626c1ad0419e549641b",
     "lib/lasting_plans/metadata.py": "9085aa7bc1a1369a80d774ace435199ba2c3972464a6b7327b2ae9f85609b787",
@@ -114,7 +114,7 @@
     "skills/lasting-plans/SKILL.md": "1f293fd9891a226f593a7d400aca993feb5ac31899a0dbdc1e747d86bf8c5bc0"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "0227200a665f9ef97d3b615b9fce8a3d84af5d27",
+  "source_commit": "69258d6b1203851025c656850f944d02dc636f3b",
   "source_repo": "haiggoh/lasting-plans",
   "transform_version": "1"
 }

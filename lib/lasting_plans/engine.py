@@ -170,10 +170,28 @@ class Library:
         return {d.sc.get("source_relpath"): d for d in self.docs if d.sc.get("source_relpath")}
 
     def resolve(self, ref):
-        """Exact id, id prefix, exact archive/source relpath, or unique path substring."""
+        """Exact id, id prefix, exact archive/source relpath, an absolute path under
+        the source or archive root (~ expanded, file:// accepted), or unique path substring."""
         exact = [d for d in self.docs if d.id == ref or d.sc["archive_relpath"] == ref or d.sc.get("source_relpath") == ref]
         if exact:
             return exact
+        # A path form (2.0.6): the documented closing step quotes a plan PATH, so expand
+        # ~ / file:// and compare against each document's absolute archive and source
+        # paths before the fallbacks. Same-basename docs stay ambiguous — the path itself
+        # disambiguates, the matching never widens into a guess.
+        p = ref[len("file://"):] if ref.startswith("file://") else ref
+        p = os.path.expanduser(p)
+        if os.path.isabs(p):
+            p = os.path.realpath(p)
+            hits = []
+            for d in self.docs:
+                cands = [os.path.join(self.root, d.sc["archive_relpath"])]
+                if d.sc.get("source_relpath"):
+                    cands.append(os.path.join(self.source, d.sc["source_relpath"]))
+                if any(p == os.path.realpath(c) for c in cands):
+                    hits.append(d)
+            if hits:
+                return hits
         pref = [d for d in self.docs if d.id.startswith(ref)]
         if pref:
             return pref

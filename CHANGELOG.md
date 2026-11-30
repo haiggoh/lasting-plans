@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.0.6] — 2026-11-30 — fix
+
+- fix: `Library.resolve` accepts an absolute path ref — `~` and `file://` forms are
+  expanded, realpath'd, and matched against each document's absolute archive and source
+  paths before the id-prefix/substring fallbacks (engine.py).
+  - A plan header's own closing step (`lasting-plans complete "~/.claude/plans/<file>"`)
+    matches again; the miss recurred 2026-11-29 (2nd occurrence in 4 days).
+  - Same-basename documents stay ambiguous on bare names; the absolute path
+    disambiguates by itself, never by guessing. Non-matching paths still return empty
+    (the CLI exits 3).
+  - Tests: abs / ~ / file:// / archive-abs forms, same-basename disambiguation,
+    non-matching paths, CLI dry-run + complete + exit 3. Full suite 213 passed;
+    portable/ rebuilt via scripts/build-portable.py.
+
 ## [2.0.5] — 2026-11-16 — fix
 
 - `library.resolve_rev`: an in-range numeric selector keeps meaning revision N, but a
