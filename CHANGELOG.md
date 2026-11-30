@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.7] — 2026-11-30 — fix
+
+- **plan-airtight: a gate that needs separate user permission is ONE question, then STOP**
+  (task-observer observation 0170). A coordinator obeyed "R2–R4 await the user's go" by printing
+  that line on a 30-minute check-in for 12 hours; the gate was right, but reported-never-asked it
+  read as a stall. The authority-matrix item in `SKILL.md` and the template's authority-matrix
+  section now say: ask ONE question (AskUserQuestion when interactive) naming the gate, the
+  evidence its prerequisites are met and the options — then STOP; never a recurring check-in.
+- `tests/test_plan_airtight_gate.py` pins the rule verbatim inside each authority-matrix section.
+  An out-of-family milestone review proposed 8 mutations a phrase test let through (negation,
+  dropped AskUserQuestion/gate/evidence/options, "STOP unless…", "Always restate", the block moved
+  out of the section); all 8 now fail the test.
+
 ## [2.0.6] — 2026-11-30 — fix
 
 - fix: `complete` no longer writes a second `**Status:**` line next to one in the first 40 lines
