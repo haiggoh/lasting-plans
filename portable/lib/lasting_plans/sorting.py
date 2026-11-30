@@ -83,19 +83,15 @@ def complete(lib, ref):
     p = os.path.join(lib.source, src_rel)
     text = open(p, encoding="utf-8").read()
     lines = text.splitlines()
-    new_lines, done = [], False
-    for i, line in enumerate(lines):
-        if not done and _STATUS_RX.match(line):
-            new_lines.append("**Status:** completed")
-            done = True
-        else:
-            new_lines.append(line)
-        if not done and i == 0 and line.startswith("#"):
-            new_lines.append("")
-            new_lines.append("**Status:** completed")
-            done = True
-    if not done:
-        new_lines = ["**Status:** completed", ""] + new_lines
+    # decide BEFORE writing: a Status line under the H1 must be replaced, never joined by a second
+    # one; search the same 40-line window status_of() reads
+    idx = next((i for i, ln in enumerate(lines[:40]) if _STATUS_RX.match(ln)), None)
+    if idx is not None:
+        new_lines = lines[:idx] + ["**Status:** completed"] + lines[idx + 1:]
+    elif lines and lines[0].startswith("#"):
+        new_lines = [lines[0], "", "**Status:** completed"] + lines[1:]
+    else:
+        new_lines = ["**Status:** completed", ""] + lines
     with open(p, "w", encoding="utf-8") as f:
         f.write("\n".join(new_lines) + "\n")
     arch_sub = lib.cfg.get("archive_subdir") or "_ARCHIVED"

@@ -824,10 +824,14 @@ def test_resolve_rev_named_selectors_untouched_by_digit_shas(home, monkeypatch):
             library.resolve_rev(d, bad)
     r = run_cli(home, "show", "doc.md", "--rev", "1")
     assert r.returncode == 0 and "ZEPHYR" in r.stdout
-    assert run_cli(home, "show", "doc.md", "--rev", "9").returncode == 3
+    # The CLI subprocess sees the REAL shas. An out-of-range digit that prefixes one of them
+    # resolves by design (2.0.5), so a fixed "9" failed whenever a sha began with 9 (~1 run in 4).
+    # Pick a number past the last revision (out of range by construction) that prefixes no real sha.
+    far = next(str(n) for n in range(len(revs) + 1, 100) if not any(r["sha"].startswith(str(n)) for r in revs))
+    assert run_cli(home, "show", "doc.md", "--rev", far).returncode == 3
     r = run_cli(home, "diff", "doc.md", "1", "3")
     assert r.returncode == 0 and "-first draft mentions ZEPHYR" in r.stdout and "+third draft" in r.stdout
-    assert run_cli(home, "diff", "doc.md", "1", "9").returncode == 3
+    assert run_cli(home, "diff", "doc.md", "1", far).returncode == 3
 
 
 def test_historical_search_finds_text_only_in_old_revision(home):
@@ -1191,3 +1195,49 @@ def test_search_save_run_list_rm(home):
     # Verify deleted
     r = run_cli(home, "search-list")
     assert "mysearch" not in r.stdout
+
+
+# ------------------------------------------------------------------ resolve: path forms (2.0.6)
+
+@pytest.mark.parametrize("form", ["abs", "tilde", "fileuri", "archive_abs"])
+def test_resolve_accepts_path_forms(home, form):
+    put(src(home) / "plan-x.md", "# Plan X\n")
+    scan()
+    lib = engine.Library()
+    doc = lib.resolve("plan-x.md")[0]
+    abs_src = str(src(home) / "plan-x.md")
+    refs = {
+        "abs": abs_src,
+        "tilde": "~/.claude/plans/plan-x.md",
+        "fileuri": "file://" + abs_src,
+        "archive_abs": str(home / "Claude-plans" / "plan-x.md"),
+    }
+    assert lib.resolve(refs[form]) == [doc]
+
+
+def test_resolve_absolute_path_disambiguates_same_basename(home):
+    put(src(home) / "a" / "dup.md", "# live\n")
+    put(src(home) / "b" / "dup.md", "# other\n")
+    scan()
+    lib = engine.Library()
+    assert len(lib.resolve("dup.md")) == 2          # bare name stays ambiguous
+    assert [d.sc["archive_relpath"] for d in lib.resolve(str(src(home) / "a" / "dup.md"))] == ["a/dup.md"]
+
+
+def test_resolve_non_matching_path_returns_empty(home):
+    put(src(home) / "a.md", "# a\n")
+    scan()
+    lib = engine.Library()
+    assert lib.resolve(str(home / "nope" / "missing.md")) == []
+    assert lib.resolve("~/.claude/plans/missing.md") == []
+
+
+def test_complete_cli_path_refs(home):
+    put(src(home) / "plan-x.md", "# Plan X\n\n**Status:** approved\n")
+    scan()
+    r = run_cli(home, "complete", "--dry-run", str(src(home) / "plan-x.md"))
+    assert r.returncode == 0 and "would move" in r.stdout
+    r = run_cli(home, "complete", "~/.claude/plans/plan-x.md")
+    assert r.returncode == 0 and (src(home) / "_ARCHIVED" / "plan-x.md").exists()
+    r = run_cli(home, "complete", str(home / "nope.md"))
+    assert r.returncode == 3

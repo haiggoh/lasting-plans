@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.0.6] — 2026-11-30 — fix
+
+- fix: `complete` no longer writes a second `**Status:**` line next to one in the first 40 lines
+  (the window `status_of()` reads; a Status line further down is not seen, as before). When it sat below
+  the H1 (the usual plan layout), the H1-insert branch fired first and the old line survived, so
+  a completed plan carried both `completed` and its old value (reproduced on 2.0.5, 2026-11-30).
+  It now looks in the same 40-line window `status_of()` reads: an existing line is replaced,
+  and one is inserted under the H1 only when none exists.
+  `test_complete_replaces_an_existing_status_line_never_adds_a_second` was red on the old code.
+- fix: `Library.resolve` accepts an absolute path ref — `~` and `file://` forms are
+  expanded, realpath'd, and matched against each document's absolute archive and source
+  paths before the id-prefix/substring fallbacks (engine.py).
+  - A plan header's own closing step (`lasting-plans complete "~/.claude/plans/<file>"`)
+    matches again; the miss recurred 2026-11-29 (2nd occurrence in 4 days).
+  - Same-basename documents stay ambiguous on bare names; the absolute path
+    disambiguates by itself, never by guessing. Non-matching paths still return empty
+    (the CLI exits 3).
+  - Tests: abs / ~ / file:// / archive-abs forms, same-basename disambiguation,
+    non-matching paths, CLI dry-run + complete + exit 3. Full suite 213 passed;
+    portable/ rebuilt via scripts/build-portable.py.
+
 ## [2.0.5] — 2026-11-16 — fix
 
 - `library.resolve_rev`: an in-range numeric selector keeps meaning revision N, but a
