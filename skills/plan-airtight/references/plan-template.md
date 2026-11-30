@@ -37,6 +37,11 @@ the adversarial review and final delivery at the end. Repeat phases only as the 
 | Merge / tag / release / deploy | | separate authorization |
 | Live APIs / downloads / deletion / process control | | safe fixture or explicit approval |
 
+For every row that needs separate user permission, write the exact question beside it. On reaching
+that gate the executor asks ONE question (AskUserQuestion when interactive) with the gate, the
+evidence its prerequisites are met and the options — then STOP. Never a recurring check-in that
+restates the gate: a human gate that is only reported, never asked, reads as a stall.
+
 ## 🛑 Phase 0 — forced preflight
 
 **Objective:** correct source, tools, branch and work-preservation strategy.

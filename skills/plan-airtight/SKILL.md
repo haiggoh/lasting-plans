@@ -29,6 +29,11 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    user permission / prohibited. Silence is not permission. Clearance for one boundary never implies
    the next: publishing a branch does not authorize a merge, a merge does not authorize a release.
    State the highest granted boundary in the opening rules AND in the final phase.
+   **Reaching a gate that needs separate user permission:** the executor asks ONE question
+   (AskUserQuestion when interactive) naming the gate, the evidence that its prerequisites are met
+   and the exact options — then STOP. Never restate a human gate on a recurring check-in:
+   monitoring loops are for external state, not for a person's decision. Write the question's
+   wording next to the gate in the matrix.
 3. **Phase 0, forced preflight.** Before any mutation, the executor writes exactly three sentences
    connecting the first phase to the final outcome, then does read-only discovery: the right source
    (not a build output, cache or similarly named copy), dirty and untracked paths, the test command
