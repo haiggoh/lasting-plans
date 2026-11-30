@@ -2,6 +2,12 @@
 
 ## [2.0.6] — 2026-11-30 — fix
 
+- fix: `complete` no longer writes a SECOND `**Status:**` line. When the Status line sat below
+  the H1 (the usual plan layout), the H1-insert branch fired first and the old line survived, so
+  a completed plan carried both `completed` and its old value (reproduced on 2.0.5, 2026-11-30).
+  It now looks in the same 40-line window `status_of()` reads: an existing line is replaced,
+  and one is inserted under the H1 only when none exists.
+  `test_complete_replaces_an_existing_status_line_never_adds_a_second` was red on the old code.
 - fix: `Library.resolve` accepts an absolute path ref — `~` and `file://` forms are
   expanded, realpath'd, and matched against each document's absolute archive and source
   paths before the id-prefix/substring fallbacks (engine.py).

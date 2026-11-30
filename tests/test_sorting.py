@@ -85,6 +85,16 @@ def test_explicit_complete_moves_now_and_sets_status(home):
     assert (arch(home) / "_ARCHIVED" / "Plan A.md").exists()
 
 
+def test_complete_replaces_an_existing_status_line_never_adds_a_second(home):
+    # the Status line sits BELOW the H1: the H1-insert branch used to fire first (2026-11-30)
+    put(src(home) / "Plan S.md", "# Plan S\n\n**Status:** approved\n\nbody\n")
+    scan()
+    sorting.complete(engine.Library(), "Plan S.md")
+    text = (src(home) / "_ARCHIVED" / "Plan S.md").read_text(encoding="utf-8")
+    assert [ln for ln in text.splitlines() if ln.startswith("**Status:**")] == ["**Status:** completed"]
+    assert text.startswith("# Plan S\n\n**Status:** completed\n")
+
+
 def test_all_ticked_waits_quiet_days(home):
     body = "# Plan\n\n- [x] step one\n- [x] step two\n"
     put(src(home) / "done.md", body, mtime=time.time() - 2 * 86400)
