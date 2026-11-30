@@ -2,7 +2,8 @@
 
 ## [2.0.6] — 2026-11-30 — fix
 
-- fix: `complete` no longer writes a SECOND `**Status:**` line. When the Status line sat below
+- fix: `complete` no longer writes a second `**Status:**` line next to one in the first 40 lines
+  (the window `status_of()` reads; a Status line further down is not seen, as before). When it sat below
   the H1 (the usual plan layout), the H1-insert branch fired first and the old line survived, so
   a completed plan carried both `completed` and its old value (reproduced on 2.0.5, 2026-11-30).
   It now looks in the same 40-line window `status_of()` reads: an existing line is replaced,

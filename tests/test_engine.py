@@ -826,8 +826,8 @@ def test_resolve_rev_named_selectors_untouched_by_digit_shas(home, monkeypatch):
     assert r.returncode == 0 and "ZEPHYR" in r.stdout
     # The CLI subprocess sees the REAL shas. An out-of-range digit that prefixes one of them
     # resolves by design (2.0.5), so a fixed "9" failed whenever a sha began with 9 (~1 run in 4).
-    # Pick an out-of-range number that prefixes no real sha.
-    far = next(str(n) for n in range(9, 100) if not any(r["sha"].startswith(str(n)) for r in revs))
+    # Pick a number past the last revision (out of range by construction) that prefixes no real sha.
+    far = next(str(n) for n in range(len(revs) + 1, 100) if not any(r["sha"].startswith(str(n)) for r in revs))
     assert run_cli(home, "show", "doc.md", "--rev", far).returncode == 3
     r = run_cli(home, "diff", "doc.md", "1", "3")
     assert r.returncode == 0 and "-first draft mentions ZEPHYR" in r.stdout and "+third draft" in r.stdout
