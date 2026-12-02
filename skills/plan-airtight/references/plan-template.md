@@ -26,6 +26,13 @@ the adversarial review and final delivery at the end. Repeat phases only as the 
 **Hard constraints and non-goals:** architecture, cost/privacy/security, compatibility.
 **Acceptance criteria:** observable outcomes; explicitly deferred items.
 
+## 📚 Playbooks applied
+
+One line per applied playbook: path → the task(s) it shapes → the rule(s) the executor follows there
+(mandatory ones always; others only where their scope fits this plan's work). A remediation playbook
+with a rule for new work contributes that rule. Skipped playbooks appear only where a reader would
+expect them, with one line why. "None apply" is a valid entry.
+
 ## 🔒 Authority matrix
 
 | Operation | Allowed now / gated / permission needed / prohibited | Evidence or gate |

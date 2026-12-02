@@ -57,6 +57,20 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    updated while others are not, and a lower permission read as a higher one.
 8. **Final delivery questions.** What is implemented versus only planned? Which receipts actually
    ran? Is user work preserved? Did the run stop at its authority boundary? State blockers plainly.
+9. **Playbook integration — fitted, never wholesale.** Before writing tasks, list the playbooks the
+   user's instructions point to (a playbooks directory, a docs folder) and read each one's header and
+   scope, not the whole file. Apply a playbook only when its scope fits the work: one
+   whose stated scope matches work this plan actually does (it ships a release, adds tests to a
+   parallel suite, introduces an install path, crosses a milestone). Fold its steps into the tasks
+   they shape, as rules the executor follows there, cited by path; do not paste the playbook in or
+   park it in an appendix. A playbook the user's instructions mark as mandatory always applies. A
+   playbook written as after-the-fact remediation often also states rules for NEW work (how to build
+   it right the first time); a plan that creates that kind of thing applies those, not the cleanup
+   procedure. A playbook shapes the work the plan already does; it never widens the scope to
+   retrofit existing code — found debt becomes a recorded follow-up, not a plan task the user did not
+   ask for. A playbook headed HISTORICAL is a record: follow the canonical source it names. Record
+   the outcome in the plan's **Playbooks applied** section; name a skipped playbook only where a
+   reader would expect it to apply, with one line why. Zero applied is a valid outcome.
 
 ## Canonical completion signal (owned by lasting-plans 2.0.0)
 

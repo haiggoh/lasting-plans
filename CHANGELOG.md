@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.1.0] — 2026-12-02 — plan-airtight integrates playbooks by default
+
+- **plan-airtight: playbook integration is a standard layer item (9)**, so the user no longer has to
+  ask for it on every plan (user, 2026-12-02). The plan writer lists the playbooks the user's
+  instructions point to, reads only their headers and scope, and applies one only when its scope
+  matches work the plan actually does; mandatory ones (e.g. milestone QC) always apply. Steps are
+  folded into the tasks they shape, cited by path, never pasted in wholesale. A remediation playbook's
+  rules for NEW work apply to new work — never as a licence to retrofit existing code (found debt
+  becomes a follow-up). HISTORICAL playbooks defer to their canonical source; zero applied is valid.
+- The template gains a `📚 Playbooks applied` section (playbook → task(s) it shapes → rules).
+- `tests/test_plan_airtight_playbooks.py` pins the fit test, the mandatory clause, the new-work and
+  no-retrofit clauses and the zero-applied clause in SKILL.md item 9, and the template section;
+  mutation-checked (removing the zero-applied sentence turns it red).
+
 ## [2.0.7] — 2026-11-30 — fix
 
 - **plan-airtight: a gate that needs separate user permission is ONE question, then STOP**
