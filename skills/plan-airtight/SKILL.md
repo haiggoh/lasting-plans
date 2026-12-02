@@ -71,6 +71,10 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    ask for. A playbook headed HISTORICAL is a record: follow the canonical source it names. Record
    the outcome in the plan's **Playbooks applied** section; name a skipped playbook only where a
    reader would expect it to apply, with one line why. Zero applied is a valid outcome.
+   **No playbook for a topic?** The built-in baseline in
+   [references/baseline-practices.md](references/baseline-practices.md) covers milestone QC, branch
+   and work preservation, portability and right-sized new tests. Apply its entries by the same fit
+   test; a user playbook on the same topic supersedes the baseline entry.
 
 ## Canonical completion signal (owned by lasting-plans 2.0.0)
 

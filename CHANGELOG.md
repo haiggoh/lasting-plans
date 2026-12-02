@@ -9,10 +9,14 @@
   folded into the tasks they shape, cited by path, never pasted in wholesale. A remediation playbook's
   rules for NEW work apply to new work — never as a licence to retrofit existing code (found debt
   becomes a follow-up). HISTORICAL playbooks defer to their canonical source; zero applied is valid.
+- **Built-in baseline for users without playbooks:** `references/baseline-practices.md` ships the
+  generic essence of four practices — milestone QC (independent test-proof review, mutations shown
+  RED, declared ≠ delivered), branches/checkpoints/work preservation, portability, right-sized new
+  tests. Same fit test; a user playbook on the same topic supersedes the baseline entry.
 - The template gains a `📚 Playbooks applied` section (playbook → task(s) it shapes → rules).
 - `tests/test_plan_airtight_playbooks.py` pins the fit test, the mandatory clause, the new-work and
   no-retrofit clauses and the zero-applied clause in SKILL.md item 9, and the template section;
-  mutation-checked (removing the zero-applied sentence turns it red).
+  plus the baseline fallback and a no-owner-specific-references guard on the shipped baseline; mutation-checked (removing the zero-applied sentence, or planting a private path in the baseline, turns it red).
 
 ## [2.0.7] — 2026-11-30 — fix
 
