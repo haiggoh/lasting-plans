@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.1] — 2026-12-02 — fix
+
+- **`__version__` is derived from `VERSION` at import** (`lib/lasting_plans/__init__.py`), in every
+  layout: the repo, `portable/`, and the watcher's staged copy (`scheduler.stage_code` writes
+  `<dest>/VERSION` beside `<dest>/lib/`). It was an rtc-undeclared version surface that
+  `rtc-ship.sh --bump-versions` never touched; hand bumps drifted at 2.0.6 and 2.0.7.
+- `scripts/build-portable.py` is executable again (it is run by its own path).
+- CHANGELOG: an empty duplicate `## [1.2.2]` heading removed.
+- Tests: `test_version_consistency.py` checks the IMPORTED version (repo and `portable/`), refuses a
+  literal version in `__init__.py`, and refuses duplicate CHANGELOG headings; `test_engine.py`'s
+  stage test now imports the STAGED copy and checks its version.
+
 ## [2.1.0] — 2026-12-02 — plan-airtight integrates playbooks by default
 
 - **plan-airtight: playbook integration is a standard layer item (9)**, so the user no longer has to
@@ -160,8 +172,6 @@ ignored).
 - plugin.json description widened to the user-approved text ("plans that last — kept safe AND made
   dependable"); the same text lands in get-haiggoh's marketplace.json + approved-descriptions
   record, and the catalog's adds count moves to 2 skills.
-
-## [1.2.2] — 2026-10-31
 
 ## [1.2.2] — 2026-10-31
 

@@ -521,6 +521,11 @@ def test_stage_code_writes_version_stamp(home, monkeypatch):
     monkeypatch.setattr(scheduler, "install_dir", lambda: str(home / "stage"))
     scheduler.stage_code(os.path.join(ROOT, "lib"))
     assert (home / "stage" / "VERSION").read_text().strip() == __version__
+    # 2.1.1: the STAGED copy derives its version from the staged VERSION, as the watcher imports it
+    out = subprocess.run([sys.executable, "-B", "-c", "import lasting_plans; print(lasting_plans.__version__)"],
+                         env=dict(os.environ, PYTHONPATH=str(home / "stage" / "lib")),
+                         capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == __version__
 
 
 # ------------------------------------------------------------------ 0.2.0 remote
