@@ -14,8 +14,9 @@
   prohibition paired with its positive alternative because bare negations are what LLM executors
   follow worst (Jang et al. 2022; Truong et al. 2026; Anthropic prompting guidance).
 - Template: new `🚫 Do-not list` section after the adversarial review, a per-task `🚫 Do-not (here)`
-  hook, and a final-delivery question "did every Do-not line's DETECT run, and did any fire?" (also
-  in SKILL item 8). Description advertises the pass.
+  hook, and a final-delivery question "did every Do-not line's DETECT run, and if one fired, was that
+  phase stopped and fixed?" (also in SKILL item 8). Description advertises the pass. Wording
+  tightened after an out-of-family review (Mistral Large 4; 6 of 7 findings applied).
 - `tests/test_plan_airtight_inversion.py` pins item 10's four labels, certain-failure framing,
   at-the-step repetition and false-success clause, the template section's position and labels, and
   that the evidence file never presents the popular "30%" figure as anything but Klein's summary.
