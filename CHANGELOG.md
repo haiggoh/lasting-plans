@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.2.1] — 2026-12-05 — item 10 applies to every plan
+
+- **plan-airtight: the inversion pass (item 10) applies even when the rest of the layer is skipped**
+  (user, 2026-12-05). "None of these?" now says *apply item 10 alone*; "When NOT to use" and the
+  description say item 10 still applies to self-executed, repo-local plans. Delivered as skill text
+  only: a blocking plan-Write hook was considered and rejected (blocking hooks are reserved for
+  emergency stops of known bad outcomes).
+- `tests/test_plan_airtight_inversion.py` pins the three sentences. Skill body stays at the
+  1500-word budget.
+
 ## [2.2.0] — 2026-12-05 — plan-airtight runs a mandatory inversion pass
 
 - **plan-airtight: mandatory inversion pass (layer item 10)** (user, 2026-12-05). Once the tasks

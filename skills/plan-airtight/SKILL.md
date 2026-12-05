@@ -1,6 +1,6 @@
 ---
 name: plan-airtight
-description: 'Use together with a general plan-writing skill to harden a plan — a NEW plan before handoff, or an EXISTING plan that will be executed by a DIFFERENT executor than the session writing it (a handoff, a successor session, a free or local model, an overnight or unattended run), when it crosses permission boundaries beyond editing and committing (publishing, merging, tagging, releasing, deploying, live services, spending, downloads, process control), or when it touches shared or live state (a checkout other tooling resolves through, a running runtime). Adds the execution-safety layer: an authority matrix, a forced Phase 0 preflight, receipts with a known-bad discriminant, side-effect classification, an adversarial review, and a mandatory inversion pass that turns a premortem into a precise do-not list. Do NOT use alone for decomposition, and skip it when the writing session executes a repo-local plan itself.'
+description: 'Use together with a general plan-writing skill to harden a plan — a NEW plan before handoff, or an EXISTING plan that will be executed by a DIFFERENT executor than the session writing it (a handoff, a successor session, a free or local model, an overnight or unattended run), when it crosses permission boundaries beyond editing and committing (publishing, merging, tagging, releasing, deploying, live services, spending, downloads, process control), or when it touches shared or live state (a checkout other tooling resolves through, a running runtime). Adds the execution-safety layer: an authority matrix, a forced Phase 0 preflight, receipts with a known-bad discriminant, side-effect classification, an adversarial review, and a mandatory inversion pass that turns a premortem into a precise do-not list. Do NOT use alone for decomposition, and skip the rest of it when the writing session executes a repo-local plan itself — item 10 still applies to every plan.'
 ---
 
 # plan-airtight — the execution-safety layer on top of a plan
@@ -19,7 +19,7 @@ cannot ask. Template: [references/plan-template.md](references/plan-template.md)
 - **Shared or live state.** A checkout other tooling resolves through, uncommitted work that is not
   the executor's, a runtime that other sessions use.
 
-None of these? The base plan is enough; do not add this layer for ceremony.
+None of these? Apply item 10 alone (every plan gets a Do-not list); skip the rest.
 
 ## What the layer adds
 
@@ -76,8 +76,8 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    [references/baseline-practices.md](references/baseline-practices.md) covers milestone QC, branch
    and work preservation, portability and right-sized new tests. Apply its entries by the same fit
    test; a user playbook on the same topic supersedes the baseline entry.
-10. **Inversion pass — pin down precisely what NOT to do.** Mandatory on every plan this layer
-   hardens; run it once the tasks are drafted. Invert, always invert: assume it is a week after
+10. **Inversion pass — pin down precisely what NOT to do.** Mandatory on every plan; run it
+   once the tasks are drafted. Invert, always invert: assume it is a week after
    execution and the plan **certainly failed** — the outcome is wrong, the run did harm, or every
    check went green while nothing works — and write down why. Turn each credible cause into one
    line of the plan's **🚫 Do-not list**: **DON'T** <the precise action: command, path or step> →
@@ -85,7 +85,7 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    happens> → **AT** <the task or step the line is repeated in>. A line missing its INSTEAD or
    DETECT is not done. Repeat each line inside the task it names; a prohibition stated only in a
    header gets skipped. Also name the plan-level false success (looks complete, goal unmet) and the
-   receipt that rules it out. Keep it to the few causes that matter, usually 3–7 concrete lines;
+   receipt that rules it out. Keep it to the causes that matter, usually 3–7 concrete lines;
    item 7 keeps the per-risk analysis, this list carries the executable lines. Why each
    rule, and a worked line: [references/inversion-evidence.md](references/inversion-evidence.md).
 
@@ -126,7 +126,7 @@ handing it over.
 
 ## When NOT to use this
 
-- Planning that this session will execute itself, inside one repository, with edits and tests only.
+- Planning that this session will execute itself, inside one repository, with edits and tests — beyond item 10.
 - As a replacement for the base plan-writing skill: decomposition, task granularity and test steps
   come from there.
 

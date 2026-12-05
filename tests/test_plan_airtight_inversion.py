@@ -42,6 +42,13 @@ class InversionPassTests(unittest.TestCase):
         head = SKILL.read_text(encoding="utf-8").split("---")[1]
         self.assertIn("inversion pass", head)
 
+    def test_item_10_applies_even_when_the_rest_of_the_layer_is_skipped(self):
+        # user 2026-12-05: inversion on every plan, delivered as skill text (no blocking hook)
+        text = norm(SKILL)
+        self.assertIn("None of these? Apply item 10 alone", section(text, "## When the layer is needed", "## What the layer adds"))
+        self.assertIn("beyond item 10", section(text, "## When NOT to use this", "## Branding"))
+        self.assertIn("item 10 still applies", SKILL.read_text(encoding="utf-8").split("---")[1])
+
     def test_final_delivery_asks_about_do_not_lines(self):
         sec = section(norm(SKILL), "8. **Final delivery questions.**", "9. **Playbook integration")
         self.assertIn("Do-not", sec)
