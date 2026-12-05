@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.2.0] — 2026-12-05 — plan-airtight runs a mandatory inversion pass
+
+- **plan-airtight: mandatory inversion pass (layer item 10)** (user, 2026-12-05). Once the tasks
+  are drafted, the plan writer runs a premortem: assume the plan *certainly failed* a week after
+  execution and write down why. Each credible cause becomes one line of a **🚫 Do-not list** —
+  **DON'T** <precise action> → **INSTEAD** <positive action> → **DETECT** <receipt/test/guard> →
+  **AT** <task/step> — repeated inside the task it names. The plan's definition of done is inverted
+  too: a **false success** line names what would look complete while the goal is unmet.
+- The shape is evidence-based (`references/inversion-evidence.md`): certain-failure framing
+  (Mitchell, Russo & Pennington 1989; Veinott, Klein & Wiggins 2010); every cause converted into a
+  check because self-written pessimistic scenarios get discounted (Newby-Clark et al. 2000); every
+  prohibition paired with its positive alternative because bare negations are what LLM executors
+  follow worst (Jang et al. 2022; Truong et al. 2026; Anthropic prompting guidance).
+- Template: new `🚫 Do-not list` section after the adversarial review, a per-task `🚫 Do-not (here)`
+  hook, and a final-delivery question "did every Do-not line's DETECT run, and did any fire?" (also
+  in SKILL item 8). Description advertises the pass.
+- `tests/test_plan_airtight_inversion.py` pins item 10's four labels, certain-failure framing,
+  at-the-step repetition and false-success clause, the template section's position and labels, and
+  that the evidence file never presents the popular "30%" figure as anything but Klein's summary.
+
 ## [2.1.1] — 2026-12-02 — fix
 
 - **`__version__` is derived from `VERSION` at import** (`lib/lasting_plans/__init__.py`), in every

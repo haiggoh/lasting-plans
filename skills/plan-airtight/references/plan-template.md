@@ -61,6 +61,8 @@ baseline test run. Preserve relevant dirty files before isolated edits. Stop on 
 **Discriminant:** the known-bad input or isolated mutation that must fail; the good case that passes.
 **🧪 Receipt:** raw non-secret stdout/stderr, exit status, state assertions; failure → STOP / diagnose
 / fix / rerun.
+**🚫 Do-not (here):** every Do-not line whose AT names this task, repeated verbatim, with its DETECT
+run as part of the receipt.
 
 ## 🧨 Adversarial review
 
@@ -68,8 +70,19 @@ For each material risk: **tempting shortcut → plausible false success → conc
 detecting test/receipt**. Cover source provenance, dirty work, tool selection, tests, side effects,
 compatibility, process cleanup and authorization. List the risks that cannot be tested safely.
 
+## 🚫 Do-not list (inversion pass — mandatory)
+
+*Premortem: it is a week after execution and this plan certainly failed. Why?* One line per credible
+cause, each copied into the task its AT names:
+
+- **DON'T** <precise action: command, path or step> → **INSTEAD** <the positive action> →
+  **DETECT** <receipt, test or guard that turns red> → **AT** <task / step>
+- **False success:** <what would look done while the goal is unmet> → **DETECT** <receipt> →
+  **AT** <task / step>
+
 ## 🏁 Final review and delivery
 
 What is implemented versus merely planned? Which receipts ran? Which tests did not? Is user work
 preserved? Were secrets or global/live systems touched? Do direct and interactive behaviour match the
-contract? Did the run stop before its authorization boundary? Was the delivered artifact reread?
+contract? Did the run stop before its authorization boundary? Did every Do-not line's DETECT run, and
+did any fire? Was the delivered artifact reread?

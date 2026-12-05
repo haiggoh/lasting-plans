@@ -1,6 +1,6 @@
 ---
 name: plan-airtight
-description: 'Use together with a general plan-writing skill to harden a plan — a NEW plan before handoff, or an EXISTING plan that will be executed by a DIFFERENT executor than the session writing it (a handoff, a successor session, a free or local model, an overnight or unattended run), when it crosses permission boundaries beyond editing and committing (publishing, merging, tagging, releasing, deploying, live services, spending, downloads, process control), or when it touches shared or live state (a checkout other tooling resolves through, a running runtime). Adds the execution-safety layer: an authority matrix, a forced Phase 0 preflight, receipts with a known-bad discriminant, side-effect classification, and an adversarial review. Do NOT use alone for decomposition, and skip it when the writing session executes a repo-local plan itself.'
+description: 'Use together with a general plan-writing skill to harden a plan — a NEW plan before handoff, or an EXISTING plan that will be executed by a DIFFERENT executor than the session writing it (a handoff, a successor session, a free or local model, an overnight or unattended run), when it crosses permission boundaries beyond editing and committing (publishing, merging, tagging, releasing, deploying, live services, spending, downloads, process control), or when it touches shared or live state (a checkout other tooling resolves through, a running runtime). Adds the execution-safety layer: an authority matrix, a forced Phase 0 preflight, receipts with a known-bad discriminant, side-effect classification, an adversarial review, and a mandatory inversion pass that turns a premortem into a precise do-not list. Do NOT use alone for decomposition, and skip it when the writing session executes a repo-local plan itself.'
 ---
 
 # plan-airtight — the execution-safety layer on top of a plan
@@ -56,7 +56,8 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    exit, a rewrite from a fragment, a green-but-inert test, secrets in receipts, one entry point
    updated while others are not, and a lower permission read as a higher one.
 8. **Final delivery questions.** What is implemented versus only planned? Which receipts actually
-   ran? Is user work preserved? Did the run stop at its authority boundary? State blockers plainly.
+   ran? Is user work preserved? Did the run stop at its authority boundary? Did every Do-not line's
+   DETECT run, and did any fire? State blockers plainly.
 9. **Playbook integration — fitted, never wholesale.** Before writing tasks, list the playbooks the
    user's instructions point to (a playbooks directory, a docs folder) and read each one's header and
    scope, not the whole file. Apply a playbook only when its scope fits the work: one
@@ -75,6 +76,17 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    [references/baseline-practices.md](references/baseline-practices.md) covers milestone QC, branch
    and work preservation, portability and right-sized new tests. Apply its entries by the same fit
    test; a user playbook on the same topic supersedes the baseline entry.
+10. **Inversion pass — pin down precisely what NOT to do.** Mandatory on every plan this layer
+   hardens; run it once the tasks are drafted. Invert, always invert: assume it is a week after
+   execution and the plan **certainly failed** — the outcome is wrong, the run did harm, or every
+   check went green while nothing works — and write down why. Turn each credible cause into one
+   line of the plan's **🚫 Do-not list**: **DON'T** <the precise action: command, path or step> →
+   **INSTEAD** <the positive action> → **DETECT** <the receipt, test or guard that turns red> →
+   **AT** <the task or step>. A line missing its INSTEAD or DETECT is not done. Repeat each line
+   inside the task it names; a prohibition stated only in a header gets skipped. Also name the
+   false success (looks complete, goal unmet) and the receipt that rules it out. Keep the list short
+   and concrete; item 7 keeps the risk analysis, this list carries the executable lines. Why each
+   rule, and a worked line: [references/inversion-evidence.md](references/inversion-evidence.md).
 
 ## Canonical completion signal (owned by lasting-plans 2.0.0)
 
