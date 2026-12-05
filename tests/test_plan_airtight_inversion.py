@@ -32,8 +32,11 @@ class InversionPassTests(unittest.TestCase):
     def test_skill_item_10_is_the_inversion_pass(self):
         sec = section(norm(SKILL), "10. **Inversion pass", "## Canonical completion signal")
         for phrase in LABELS + ("certainly failed", "Repeat each line inside the task it names",
-                                "false success", "Mandatory"):
+                                "plan-level false success", "Mandatory on every plan",
+                                "A line missing its INSTEAD or DETECT is not done"):
             self.assertIn(phrase, sec, f"SKILL.md item 10 lacks: {phrase!r}")
+        for escape in ("optional", "may skip", "when obvious"):
+            self.assertNotIn(escape, sec.lower(), f"SKILL.md item 10 carries an escape hatch: {escape!r}")
 
     def test_description_advertises_the_pass(self):
         head = SKILL.read_text(encoding="utf-8").split("---")[1]
@@ -56,7 +59,7 @@ class InversionPassTests(unittest.TestCase):
         self.assertIn("Do-not", section(text, "## Per task / phase", "## 🧨 Adversarial review"))
         self.assertIn("Do-not", section(text, "## 🏁 Final review", text[-20:]))
 
-    def test_evidence_cites_sources_without_misquoting(self):
+    def test_evidence_cites_sources_and_attributes_the_30_percent_figure_to_klein(self):
         text = norm(EVIDENCE)
         for src in ("Mitchell", "Veinott", "Newby-Clark", "Jang", "Anthropic"):
             self.assertIn(src, text)

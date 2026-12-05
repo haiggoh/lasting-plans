@@ -76,8 +76,8 @@ compatibility, process cleanup and authorization. List the risks that cannot be 
 cause, each copied into the task its AT names:
 
 - **DON'T** <precise action: command, path or step> → **INSTEAD** <the positive action> →
-  **DETECT** <receipt, test or guard that turns red> → **AT** <task / step>
-- **False success:** <what would look done while the goal is unmet> → **DETECT** <receipt> →
+  **DETECT** <receipt, test or guard that fails> → **AT** <task / step it is repeated in>
+- **False success (plan-level):** <what would look done while the goal is unmet> → **DETECT** <receipt> →
   **AT** <task / step>
 
 ## 🏁 Final review and delivery
@@ -85,4 +85,4 @@ cause, each copied into the task its AT names:
 What is implemented versus merely planned? Which receipts ran? Which tests did not? Is user work
 preserved? Were secrets or global/live systems touched? Do direct and interactive behaviour match the
 contract? Did the run stop before its authorization boundary? Did every Do-not line's DETECT run, and
-did any fire? Was the delivered artifact reread?
+if one fired, was that phase stopped and fixed? Was the delivered artifact reread?

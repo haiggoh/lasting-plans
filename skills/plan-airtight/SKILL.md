@@ -57,7 +57,7 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    updated while others are not, and a lower permission read as a higher one.
 8. **Final delivery questions.** What is implemented versus only planned? Which receipts actually
    ran? Is user work preserved? Did the run stop at its authority boundary? Did every Do-not line's
-   DETECT run, and did any fire? State blockers plainly.
+   DETECT run, and if one fired, was that phase stopped and fixed? State blockers plainly.
 9. **Playbook integration — fitted, never wholesale.** Before writing tasks, list the playbooks the
    user's instructions point to (a playbooks directory, a docs folder) and read each one's header and
    scope, not the whole file. Apply a playbook only when its scope fits the work: one
@@ -81,11 +81,12 @@ None of these? The base plan is enough; do not add this layer for ceremony.
    execution and the plan **certainly failed** — the outcome is wrong, the run did harm, or every
    check went green while nothing works — and write down why. Turn each credible cause into one
    line of the plan's **🚫 Do-not list**: **DON'T** <the precise action: command, path or step> →
-   **INSTEAD** <the positive action> → **DETECT** <the receipt, test or guard that turns red> →
-   **AT** <the task or step>. A line missing its INSTEAD or DETECT is not done. Repeat each line
-   inside the task it names; a prohibition stated only in a header gets skipped. Also name the
-   false success (looks complete, goal unmet) and the receipt that rules it out. Keep the list short
-   and concrete; item 7 keeps the risk analysis, this list carries the executable lines. Why each
+   **INSTEAD** <the positive action> → **DETECT** <the receipt, test or guard that fails if it
+   happens> → **AT** <the task or step the line is repeated in>. A line missing its INSTEAD or
+   DETECT is not done. Repeat each line inside the task it names; a prohibition stated only in a
+   header gets skipped. Also name the plan-level false success (looks complete, goal unmet) and the
+   receipt that rules it out. Keep it to the few causes that matter, usually 3–7 concrete lines;
+   item 7 keeps the per-risk analysis, this list carries the executable lines. Why each
    rule, and a worked line: [references/inversion-evidence.md](references/inversion-evidence.md).
 
 ## Canonical completion signal (owned by lasting-plans 2.0.0)

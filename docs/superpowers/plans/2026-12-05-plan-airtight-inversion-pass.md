@@ -78,4 +78,5 @@ Edits/commits/push of the feature branch: allowed. Merge/tag/release/plugin refr
 - **DON'T** edit `portable/` or `~/.claude/plugins/cache/` by hand → **INSTEAD** `scripts/build-portable.py`, then `claude plugin update` via rtc-ship → **DETECT** `test_portable.py`; installed SKILL.md grep after refresh → **AT** Tasks 3, 5.
 - **DON'T** hand-bump VERSION/plugin.json/ROADMAP → **INSTEAD** `rtc-ship.sh --bump-versions` → **DETECT** tag_gate + `test_version_consistency.py` → **AT** Task 5.
 - **DON'T** ship from the canonical checkout → **INSTEAD** this worktree → **DETECT** rtc-ship refuses canonical (exit 2) → **AT** Task 5.
+- *Missed by this pass, caught by `test_portable.py` during execution:* **DON'T** build `portable/` before the version bump → **INSTEAD** bump, THEN `scripts/build-portable.py` (portable carries its own VERSION) → **DETECT** `test_portable.py` → **AT** Tasks 3, 5.
 - **False success:** tests green and tag pushed, but the installed skill is the old copy → **DETECT** grep the refreshed cache's SKILL.md for `10. **Inversion pass` → **AT** Task 5.
