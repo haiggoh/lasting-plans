@@ -49,6 +49,18 @@ that gate the executor asks ONE question (AskUserQuestion when interactive) with
 evidence its prerequisites are met and the options — then STOP. Never a recurring check-in that
 restates the gate: a human gate that is only reported, never asked, reads as a stall.
 
+## 🤝 Delegated and parallel steps
+
+One row per step another agent does (any shape, parallel allowed — item 11; patterns A–E in
+[delegated-execution.md](delegated-execution.md)). "None — the executor does every step" is a valid
+entry.
+
+| Step | Who (resolved at run time) | May touch (pattern + worktree / lane globs / read-only) | Rejoins how (integrator, order, gate) | Checked how (rerun + discriminant + DETECT) | Fallback |
+|---|---|---|---|---|---|
+
+Shared runtime (ports, servers, caches): owner or per-agent scratch instance, one line each.
+Integrator-owned files (changelog, version files, lockfiles, generated artifacts): list them.
+
 ## 🛑 Phase 0 — forced preflight
 
 **Objective:** correct source, tools, branch and work-preservation strategy.

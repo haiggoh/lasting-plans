@@ -1,6 +1,6 @@
 ---
 name: plan-airtight
-description: 'Use together with a general plan-writing skill to harden a plan — a NEW plan before handoff, or an EXISTING plan that will be executed by a DIFFERENT executor than the session writing it (a handoff, a successor session, a free or local model, an overnight or unattended run), when it crosses permission boundaries beyond editing and committing (publishing, merging, tagging, releasing, deploying, live services, spending, downloads, process control), or when it touches shared or live state (a checkout other tooling resolves through, a running runtime). Adds the execution-safety layer: an authority matrix, a forced Phase 0 preflight, receipts with a known-bad discriminant, side-effect classification, an adversarial review, and a mandatory inversion pass that turns a premortem into a precise do-not list. Do NOT use alone for decomposition, and skip the rest of it when the writing session executes a repo-local plan itself — item 10 still applies to every plan.'
+description: 'Use together with a general plan-writing skill to harden a plan — a NEW plan before handoff, or an EXISTING plan that will be executed by a DIFFERENT executor than the session writing it (a handoff, a successor session, a free or local model, an overnight or unattended run), when it crosses permission boundaries beyond editing and committing (publishing, merging, tagging, releasing, deploying, live services, spending, downloads, process control), or when it touches shared or live state (a checkout other tooling resolves through, a running runtime), or when it hands steps to other agents or runs them in parallel (subagents, other sessions, free or local model lanes). Adds the execution-safety layer: an authority matrix, a forced Phase 0 preflight, receipts with a known-bad discriminant, side-effect classification, an adversarial review, isolation and rejoin rules for delegated or parallel steps, and a mandatory inversion pass that turns a premortem into a precise do-not list. Do NOT use alone for decomposition, and skip the rest of it when the writing session executes a repo-local plan itself — item 10 still applies to every plan.'
 ---
 
 # plan-airtight — the execution-safety layer on top of a plan
@@ -57,7 +57,8 @@ None of these? Apply item 10 alone (every plan gets a Do-not list); skip the res
    updated while others are not, and a lower permission read as a higher one.
 8. **Final delivery questions.** What is implemented versus only planned? Which receipts actually
    ran? Is user work preserved? Did the run stop at its authority boundary? Did every Do-not line's
-   DETECT run, and if one fired, was that phase stopped and fixed? State blockers plainly.
+   DETECT run, and if one fired, was that phase stopped and fixed? Which agent did each delegated
+   step, and how was its work checked? State blockers plainly.
 9. **Playbook integration — fitted, never wholesale.** Before writing tasks, list the playbooks the
    user's instructions point to (a playbooks directory, a docs folder) and read each one's header and
    scope, not the whole file. Apply a playbook only when its scope fits the work: one
@@ -88,6 +89,18 @@ None of these? Apply item 10 alone (every plan gets a Do-not list); skip the res
    receipt that rules it out. Keep it to the causes that matter, usually 3–7 concrete lines;
    item 7 keeps the per-risk analysis, this list carries the executable lines. Why each
    rule, and a worked line: [references/inversion-evidence.md](references/inversion-evidence.md).
+11. **Delegated and parallel work — any shape, made safe.** A plan may hand steps to other agents
+   (subagents, other sessions, free or local model lanes, a stateless dispatch) and may run them in
+   parallel; this layer does not limit the shape, it requires the precautions. Per delegated step
+   the plan states: **who** (route and model, resolved when the step starts, never copied from the
+   plan); **what it may touch** — an isolation mode from
+   [references/delegated-execution.md](references/delegated-execution.md) (own worktree and branch,
+   a disjoint file lane, or read-only); **how it rejoins** (integrator, order, by merge — never by
+   rebasing a pushed branch — gate after each merge); **how it is checked** (the integrator reruns
+   its tests and discriminant and opens every claimed line: a delegate's "done" is a claim). Two
+   writers never share a tree without disjoint lanes; a shared runtime (port, server, cache) has one
+   named owner or a per-agent scratch instance. Briefs are self-contained; commits carry the
+   delegate's own attribution; the fallback route is named.
 
 ## Canonical completion signal (owned by lasting-plans 2.0.0)
 
