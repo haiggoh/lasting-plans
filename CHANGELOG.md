@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.3.0] — 2026-12-07 — delegated and parallel steps, in any shape, made safe
+
+- **plan-airtight item 11: delegated and parallel work** (user, 2026-12-07). A plan may hand any
+  step to another agent — a subagent, another session, a free or local model lane, a stateless
+  dispatch — and may run them in parallel; the layer does not limit the shape, it requires the
+  precautions. Per delegated step the plan names who does it (resolved when the step starts, never
+  copied from the plan), what it may touch (an isolation pattern), how it rejoins (integrator,
+  order, merge, gate after each merge) and how it is checked (rerun + discriminant; a delegate's
+  "done" is a claim). Shared runtime gets one owner or a per-agent scratch instance.
+- New `references/delegated-execution.md`: five isolation patterns, each with when / precautions /
+  DETECT — one writer at a time, a worktree and branch per agent, file-ownership lanes in one tree,
+  read-only delegates, stacked work — plus shared runtime and rejoin/check rules.
+- The plan template gains a "Delegated and parallel steps" table; final delivery (item 8) asks which
+  agent did each delegated step and how it was checked; the description triggers on plans that
+  delegate or parallelise.
+- `tests/test_plan_airtight_delegation.py` pins all three surfaces, that the text never turns into a
+  ban on parallel work, and that the reference stays generic for other users.
+
 ## [2.2.1] — 2026-12-05 — item 10 applies to every plan
 
 - **plan-airtight: the inversion pass (item 10) applies even when the rest of the layer is skipped**
