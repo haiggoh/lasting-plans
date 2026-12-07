@@ -17,6 +17,17 @@
   delegate or parallelise.
 - `tests/test_plan_airtight_delegation.py` pins all three surfaces, that the text never turns into a
   ban on parallel work, and that the reference stays generic for other users.
+- An out-of-family review (StepFun Step 5 Preview) found gaps, now closed: delegates push only their
+  own branch and each rejoin is a `git merge --no-ff` (a fast-forward could hide a skipped gate); a
+  shared runtime's owner covers concurrent use too (a test database parallel runs write); a
+  read-only delegate's "no issues" counts only after it caught a planted positive; pattern A's
+  check ignores untracked files and says what to do when it fires; a dead delegate's processes and
+  locks pass to the integrator. The native-execution rule now says it picks the driver only, so it
+  no longer reads as a ban on item-11 delegation, and the template's final review asks item 8's
+  delegation question.
+- SKILL.md stays at its 1500-word budget (item 11 had pushed it to 1677): item 11 is now a short
+  pointer, the end-of-life procedure moved verbatim to `references/plan-end-of-life.md`, and a test
+  pins the budget, because check-code's hook warns only once per session.
 
 ## [2.2.1] — 2026-12-05 — item 10 applies to every plan
 

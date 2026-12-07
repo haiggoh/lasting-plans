@@ -114,7 +114,7 @@
     "skills/lasting-plans/SKILL.md": "1f293fd9891a226f593a7d400aca993feb5ac31899a0dbdc1e747d86bf8c5bc0"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "e33e403e0d208d6c45f3ba3dc8f6872b4bf5e630",
+  "source_commit": "beadc31232c7cb5bfa01c01f422c995ee33bc926",
   "source_repo": "haiggoh/lasting-plans",
   "transform_version": "1"
 }

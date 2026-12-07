@@ -11,11 +11,12 @@ work, resolves conflicts, runs the gate and writes the close-out. It is usually 
 
 ## A. One writer at a time
 
-**When:** steps that touch overlapping files, or a small batch where parallelism buys little.
+**When:** steps that touch overlapping files, or that must land in a fixed order.
 **Precautions:** one delegate works in the integration worktree; the next starts only after the
 integrator reviewed the previous diff and reran its tests.
-**DETECT:** `git status --porcelain` is empty before each launch; `git log <before>..HEAD` shows one
-delegate's commits per reviewed batch.
+**DETECT:** `git status --porcelain --untracked-files=no` is empty before each launch, and every
+untracked file is attributed (committed, ignored or removed by the integrator); `git log <before>..HEAD`
+shows one delegate's commits per reviewed batch. If it fires: stop, attribute the change, then launch.
 
 ## B. A worktree and branch per agent
 
@@ -23,11 +24,13 @@ delegate's commits per reviewed batch.
 **Precautions:** each delegate gets `git worktree add -b <integration>-<task> <path> <integration>`
 from the integration branch's current commit; each worktree builds its own environment (virtualenv,
 `node_modules`, build dirs) — a linked environment runs another checkout's code; each delegate
-pushes or hands back its branch; the integrator merges branches in the planned order, resolves any
-conflict itself, and runs the gate after every merge. Shared runtime per the section below.
+pushes only its own task branch or hands it back, never the integration branch; the integrator
+rejoins each with `git merge --no-ff` in the planned order, resolves any conflict itself, and runs the
+gate after every merge. Shared runtime per the section below.
 **DETECT:** every delegate branch is an ancestor of the integration branch after rejoin
-(`git merge-base --is-ancestor <task-branch> <integration>`); a green gate after each merge, not only
-after the last.
+(`git merge-base --is-ancestor <task-branch> <integration>`); `git log --first-parent --merges <integration>`
+shows one integrator merge per task branch (a fast-forward would hide a skipped gate); a green gate
+after each merge, not only after the last, each receipt naming its merge commit.
 
 ## C. File-ownership lanes in one tree
 
@@ -44,7 +47,9 @@ an out-of-lane path is reverted and the step rerun, never kept because it "looks
 
 **When:** review, QC, extraction, classification, drafting a text the integrator applies.
 **Precautions:** the delegate gets its inputs passed in (a stateless dispatch cannot read the disk)
-and returns a report; it writes nothing to the tree. Payloads carry only what the task needs — never
+and returns a report; it writes nothing to the tree. The report is a claim too: the integrator
+triages each finding against the source, and a "no issues" verdict counts only once the same
+delegate caught a planted positive (a known defect placed in a copy of the payload). Payloads carry only what the task needs — never
 process argument lists, environment dumps, keys or local config.
 **DETECT:** the tree is unchanged after the call (`git status --porcelain` before = after); the
 payload file passes a secret scan before it is sent.
@@ -61,10 +66,13 @@ B (never rebase B once it is pushed); B's gate runs after that merge.
 Ports, servers, inference endpoints, caches, lock files and databases are shared state even when
 the trees are isolated. Give each one either **one named owner** (the only agent that starts, stops
 or reconfigures it) or a **per-agent scratch instance** (its own port, temp cache dir, temp home).
+Ownership covers concurrent use, not only start and stop: a test database, fixture directory or
+cache that parallel runs write needs a per-agent instance, or a lock that serializes those runs.
 Never stop or restart a runtime another agent — or the integrator's own session — is using; stop
 only what you started, by its own id or port.
 **DETECT:** the plan's delegated-steps table names the owner or scratch instance per runtime; the
-close-out lists every process started and confirms each was stopped by its own id.
+close-out lists every process started and confirms each was stopped by its own id; no two delegates' test commands point at the same writable
+store.
 
 ## Rejoining and checking
 
@@ -81,4 +89,6 @@ close-out lists every process started and confirms each was stopped by its own i
   agent did which step (or "done by the integrator: <reason>").
 - **Fallback:** a failed route falls back to another route before a costlier one (for example a
   stateless dispatch → a session); a delegate killed mid-run is finished by the integrator, not
-  silently relaunched in parallel with a half-applied state.
+  silently relaunched in parallel with a half-applied state. Ownership of its processes and locks
+  passes to the integrator, which stops them by the ids the delegate's log or process tree recorded
+  and lists them in the close-out.

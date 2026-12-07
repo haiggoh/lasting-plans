@@ -97,4 +97,4 @@ cause, each copied into the task its AT names:
 What is implemented versus merely planned? Which receipts ran? Which tests did not? Is user work
 preserved? Were secrets or global/live systems touched? Do direct and interactive behaviour match the
 contract? Did the run stop before its authorization boundary? Did every Do-not line's DETECT run, and
-if one fired, was that phase stopped and fixed? Was the delivered artifact reread?
+if one fired, was that phase stopped and fixed? Which agent did each delegated step, and how was its work checked? Was the delivered artifact reread?

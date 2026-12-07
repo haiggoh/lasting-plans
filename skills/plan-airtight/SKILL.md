@@ -90,17 +90,13 @@ None of these? Apply item 10 alone (every plan gets a Do-not list); skip the res
    item 7 keeps the per-risk analysis, this list carries the executable lines. Why each
    rule, and a worked line: [references/inversion-evidence.md](references/inversion-evidence.md).
 11. **Delegated and parallel work — any shape, made safe.** A plan may hand steps to other agents
-   (subagents, other sessions, free or local model lanes, a stateless dispatch) and may run them in
-   parallel; this layer does not limit the shape, it requires the precautions. Per delegated step
-   the plan states: **who** (route and model, resolved when the step starts, never copied from the
-   plan); **what it may touch** — an isolation mode from
-   [references/delegated-execution.md](references/delegated-execution.md) (own worktree and branch,
-   a disjoint file lane, or read-only); **how it rejoins** (integrator, order, by merge — never by
-   rebasing a pushed branch — gate after each merge); **how it is checked** (the integrator reruns
-   its tests and discriminant and opens every claimed line: a delegate's "done" is a claim). Two
-   writers never share a tree without disjoint lanes; a shared runtime (port, server, cache) has one
-   named owner or a per-agent scratch instance. Briefs are self-contained; commits carry the
-   delegate's own attribution; the fallback route is named.
+   (subagents, other sessions, free or local lanes) and run them in
+   parallel; this layer does not limit the shape, it requires the precautions in
+   [references/delegated-execution.md](references/delegated-execution.md). Per delegated step:
+   **who** (resolved when the step starts), **what it may touch** (an isolation mode, patterns A–E),
+   **how it rejoins** (by merge, gate after each) and **how it is checked** (a delegate's "done" is a
+   claim). Each shared runtime has one named owner or a per-agent instance; briefs are self-contained;
+   commits carry the delegate's own attribution.
 
 ## Canonical completion signal (owned by lasting-plans 2.0.0)
 
@@ -113,25 +109,16 @@ Every plan this layer hardens MUST carry, in its first 40 lines, both:
 and its closing/receipt section ends with `lasting-plans complete "<plan path>"`. The executor runs
 that command as its closing step; the signal is in-file, never a naming scheme.
 
-**End-of-life — never leave a pushed-unmerged docs branch** (waypoint plan-airtight-must-specify,
-incident 2026-11-15): when the plan is done,
-- plan lives in `~/.claude/plans` → the closing `lasting-plans complete "<plan>"` sets
-  `**Status:** completed` and moves the plan to `_ARCHIVED/` in one committed rename (the
-  archive backup follows; `auto_sort` does the same automatically after `complete_quiet_days`
-  for finished-looking plans). Done — nothing else to reap.
-- plan lives in a repo (`docs/superpowers/plans/`) → flip `**Status:**` to `completed` on a
-  short-lived `docs/plan-<x>-complete` branch and push it. That docs-only commit must be
-  fast-forward merged to the default branch by the user (executors must not merge), or the
-  plan moved to `_ARCHIVED/` instead — either way the worktree is removed and the remote
-  branch deleted afterwards. Then bump the plugin version and ship through the normal
-  release path (`rtc-ship` / `claude plugin update`).
+**End-of-life** (never leave a pushed-unmerged docs branch): follow
+[references/plan-end-of-life.md](references/plan-end-of-life.md) when the plan is done.
 
 ## Writing for the executor
 
 Execution method is NATIVE by standing user decision (2026-11-05): the plan header names
 the `executing-plans` skill of the general plan-writing plugin (the one this layer builds on),
-the executor implements every task in its own session plus one final
+the executor drives every task from its own session plus one final
 whole-branch review; never offer the subagent-driven alternative at handoff (memory: plans-execute-native).
+This picks the driver only; item 11 delegation stays allowed.
 
 Write standing rules blunt and numbered: the executor has no incident context, so a ban may outrun its
 mechanism there. Keep one authoritative version of the plan; reread the delivered file itself before

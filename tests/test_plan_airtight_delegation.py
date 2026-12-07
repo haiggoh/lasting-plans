@@ -64,6 +64,31 @@ class DelegationTests(unittest.TestCase):
                      "motion-pipeline", "/Users/"):
             self.assertNotIn(leak, text, f"reference leaks an owner-specific reference: {leak!r}")
 
+    def test_skill_body_stays_within_the_word_budget(self):
+        # check-code's SKILL-BUDGET hook fires once per file per session, so it can stay silent;
+        # this test is the barrier (item 11 once pushed the body from 1500 to 1677 unnoticed).
+        text = SKILL.read_text(encoding="utf-8")
+        body = text.split("\n---\n", 1)[1]
+        self.assertLessEqual(len(body.split()), 1500)
+
+    def test_item_11_points_at_all_five_patterns(self):
+        self.assertIn("A–E", self.item())
+
+    def test_native_execution_rule_keeps_item_11_delegation(self):
+        sec = section(norm(SKILL), "## Writing for the executor", "## When NOT to use this")
+        self.assertIn("item 11", sec)
+
+    def test_reference_closes_the_review_gaps(self):
+        text = norm(REF)
+        for phrase in ("--no-ff", "pushes only its own task branch", "concurrent use",
+                       "planted positive", "--untracked-files=no", "passes to the integrator"):
+            self.assertIn(phrase, text, f"delegated-execution.md lacks {phrase!r}")
+        self.assertNotIn("parallelism buys little", text)
+
+    def test_template_final_review_asks_who_did_each_delegated_step(self):
+        sec = section(norm(TEMPLATE), "## 🏁 Final review and delivery", "Was the delivered artifact reread?")
+        self.assertIn("delegated step", sec)
+
     def test_template_has_the_delegated_steps_table(self):
         text = norm(TEMPLATE)
         sec = section(text, "## 🤝 Delegated and parallel steps", "## 🛑 Phase 0")
