@@ -74,9 +74,9 @@ None of these? Apply item 10 alone (every plan gets a Do-not list); skip the res
    the outcome in the plan's **Playbooks applied** section; name a skipped playbook only where a
    reader would expect it to apply, with one line why. Zero applied is a valid outcome.
    **No playbook for a topic?** The built-in baseline in
-   [references/baseline-practices.md](references/baseline-practices.md) covers milestone QC, branch
-   and work preservation, portability and right-sized new tests. Apply its entries by the same fit
-   test; a user playbook on the same topic supersedes the baseline entry.
+   [references/baseline-practices.md](references/baseline-practices.md) covers milestone QC, work
+   preservation, portability, right-sized tests, graceful degradation, dependency floors. Apply its
+   entries by the same fit test; a user playbook on the same topic supersedes the baseline entry.
 10. **Inversion pass — pin down precisely what NOT to do.** Mandatory on every plan; run it
    once the tasks are drafted. Invert, always invert: assume it is a week after
    execution and the plan **certainly failed** — the outcome is wrong, the run did harm, or every

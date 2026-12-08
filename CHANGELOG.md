@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.4.0] — 2026-12-08 — graceful degradation and the dependency floor
+
+- **plan-airtight baseline practice #5 — graceful degradation and the dependency floor.** Applies
+  when a plan adds or changes a dependency, an interpreter/runtime requirement, or an optional
+  feature: state the floor; lazy imports in a best-to-minimal chain whose last layer is visible; one
+  test per layer hiding the layers above it; run the suite ON the floor (rtc-ship `python_floor` /
+  `shell_floor`) before claiming it; a root-free install route first; a fallback never hides a real
+  bug. SKILL.md's baseline topic list names it (word-neutral: the body stays at 1500 words).
+- New `skills/plan-airtight/references/dependency-floor.md`: the base floor (macOS alone — bash 3.2,
+  zsh, perl, jq, curl; no python3/git, which are Command Line Tools shims) and the CLT floor (Python
+  3.9); macOS current + 2 previous; the inventory of what our plugins call; a no-admin install chain
+  (uv · pixi · mise + the Claude native installer) where every edge passed a floor-lab run on macOS
+  AND Linux with no root; alternatives (micromamba, fnm) with their extra requirements; what a tool
+  does when a dependency is missing; what a repo declares.
+- New `tests/test_plan_airtight_floor.py`: entry #5 and its rules, every relative link in
+  baseline-practices.md resolves (a removed or dangling policy link goes RED), the policy's six
+  sections, the SKILL.md topic.
+
 ## [2.3.0] — 2026-12-07 — delegated and parallel steps, in any shape, made safe
 
 - **plan-airtight item 11: delegated and parallel work** (user, 2026-12-07). A plan may hand any

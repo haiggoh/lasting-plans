@@ -60,3 +60,18 @@ Scope: a plan that adds tests to a suite run in parallel.
   a suite whose runner schedules whole files; otherwise write it normally.
 - Tests never touch real user state: temporary directories and environment overrides for every
   path a test writes.
+
+## 5. Graceful degradation and the dependency floor
+
+Scope: a plan that adds or changes a dependency, an interpreter or runtime requirement, or an
+optional feature.
+
+- State the floor the work assumes — base (the OS alone) or CLT (Python 3.9, bash 3.2) — per
+  [dependency-floor.md](dependency-floor.md).
+- Import optional dependencies lazily, in a chain from best to minimal; the last layer is VISIBLE:
+  one reason, shown once, naming a root-free install route first (brew only as an option).
+- One test per layer, each hiding the layers above it (`sys.modules[name] = None` in Python).
+- Run the suite ON the floor before claiming it — through rtc-ship's `python_floor` /
+  `shell_floor` gate when the repo ships with rtc-ship. A floor never run is never declared.
+- A fallback never hides a real bug: catch the missing dependency (`ImportError`, command not
+  found), never every error.
