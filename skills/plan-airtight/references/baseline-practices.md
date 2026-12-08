@@ -70,8 +70,11 @@ optional feature.
   [dependency-floor.md](dependency-floor.md).
 - Import optional dependencies lazily, in a chain from best to minimal; the last layer is VISIBLE:
   one reason, shown once, naming a root-free install route first (brew only as an option).
-- One test per layer, each hiding the layers above it (`sys.modules[name] = None` in Python).
-- Run the suite ON the floor before claiming it — through rtc-ship's `python_floor` /
-  `shell_floor` gate when the repo ships with rtc-ship. A floor never run is never declared.
+- One test per layer, each hiding the layers above it (`sys.modules[name] = None` in Python; for
+  a command, a PATH that lacks it: `env PATH=<dir without the tool>`).
+- Run the suite ON the floor before claiming it, and keep its `EXIT:` line: through rtc-ship's
+  `python_floor` / `shell_floor` gate when the repo has an `rtc-ship.json`; otherwise directly
+  (`uv run --python 3.9 --with pytest pytest`, or the shell suite under `/bin/bash`). A floor never
+  run is never declared.
 - A fallback never hides a real bug: catch the missing dependency (`ImportError`, command not
   found), never every error.
