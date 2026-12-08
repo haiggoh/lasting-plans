@@ -17,7 +17,8 @@ Two floors, and a tool names which one it starts from.
   `DEVELOPER_DIR=/nonexistent /usr/bin/python3` → `xcrun: error: missing DEVELOPER_DIR path`). Any
   tool must START here: it either works, or shows ONE visible reason naming the no-admin route.
   For a Python tool that route is curl → uv → Python.
-- **CLT floor — the Command Line Tools present.** Adds Python **3.9** (`/usr/bin/python3`) and git.
+- **CLT floor — the Command Line Tools present.** Adds Python **3.9** (`/usr/bin/python3`) and git
+  (measured on one Mac with Xcode installed: 3.9.6; the lab ran the base floor only).
   Release gates test at this floor: `python_floor` `3.9`, `shell_floor` `3.2`.
 - **macOS versions:** the current release and the two before it (macOS 27, 26 Tahoe, 15 Sequoia;
   there is no macOS 25 — numbering jumped from 15 to 26). *Assumed:* `jq` ships on all three
@@ -40,7 +41,8 @@ each row checked with `grep -n` against the source).
 | curl, sh, ps, pgrep, sleep, osascript, perl, jq, zsh, sysctl, … | base | — | optional features only |
 | pytest, gh, GNU parallel | absent | — | dev only (test suites, release tooling) |
 | node, npm | absent | — | dev only (one plugin's use unclassified) |
-| uv, pipx, brew, tmux, claude, GPU tools (nvidia-smi, …) | absent | — | optional features only |
+| uv, pipx, brew, tmux, GPU tools (nvidia-smi, …) | absent | — | optional features only |
+| claude | absent | — | optional features; dev (plugin test/validate) |
 
 Reading: **python3 and git are the real gaps** — core almost everywhere, and absent on the base
 floor. Everything else core is base. Nothing absent is core.
@@ -60,21 +62,22 @@ base (curl, tar, bash, shasum|sha256sum)
  ├─ mise (curl https://mise.run | sh)                       → ~/.local/bin/mise
  │   └─ mise use -g node@lts → npm config set prefix ~/.local → npm i -g <cli>
  └─ Claude Code native installer (curl -fsSL https://claude.ai/install.sh | bash)
-brew — a node ONLY when already present (its standard install needs root)
+brew — a node ONLY when already present (its standard install needs root: documented, not run)
 ```
 
-Measured traps: `npm i -g` with the default prefix needs root (`prefix=~/.local` fixes it); the
+Traps: the lab set `npm config set prefix ~/.local` BEFORE `npm i -g` and that worked; a global
+install into a root-owned prefix (a system node) needs root — assumed, not run. The
 installers edit shell rc files inside `$HOME`, so the new bin dir is on PATH only in a NEW shell —
 a tool that installs a dependency must call it by its absolute path in the same run.
 
 ## Route per dependency
 
-| Need | First route | Documented alternative (tested) | No-admin path? |
+| Need | First route | Documented alternative | No-admin path? |
 |---|---|---|---|
-| Python ≥ floor | uv → `uv python install` | the CLT's 3.9 when present | yes |
-| A Python CLI | `uv tool install` | pipx (needs a Python first) | yes |
-| git, other binaries | pixi `global install` | micromamba — also passes on macOS; on Linux its `.tar.bz2` needs `bzip2` | yes |
-| node / npm | mise | fnm — on macOS only with `--force-no-brew` (the default installer requires Homebrew); on Linux needs `unzip` | yes |
+| Python ≥ floor | uv → `uv python install` | the CLT's 3.9 when present (not a lab run) | yes |
+| A Python CLI | `uv tool install` | pipx (needs a Python first; untested) | yes (uv route) |
+| git, other binaries | pixi `global install` | micromamba (lab) — passes on macOS; on Linux its `.tar.bz2` needs `bzip2` | yes |
+| node / npm | mise | fnm (lab) — on macOS only with `--force-no-brew` (the default installer requires Homebrew); on Linux needs `unzip` | yes |
 | gh, GNU parallel, tmux | pixi (conda-forge) | brew if present | *assumed* — not run in the lab |
 | GPU / vendor tools | none | vendor installer | no — feature stays off |
 
