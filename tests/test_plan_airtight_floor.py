@@ -37,7 +37,8 @@ class Entry5(unittest.TestCase):
 
 class Links(unittest.TestCase):
     def test_relative_links_resolve(self):
-        for target in re.findall(r"\]\(([^)#:]+)\)", BASELINE.read_text()):
+        # anchored links (file.md#section) count too; a URL (has ':') is not a file link
+        for target in re.findall(r"\]\(([^)#:]+)(?:#[^)]*)?\)", BASELINE.read_text()):
             self.assertTrue((REFS / target).is_file(), target)
 
 
@@ -47,6 +48,12 @@ class Policy(unittest.TestCase):
         for h in ("Floors", "Inventory", "Install chain", "Route per dependency",
                   "When a dependency is missing", "What a repo declares"):
             self.assertIn(h, heads)
+
+    def test_policy_states_the_floor_values(self):
+        # Task 1 "Produces": the values Task 2's gate and Task 6's entry consume
+        text = POLICY.read_text()
+        for value in ('"python_floor": "3.9"', '"shell_floor": "3.2"', "`/bin/bash` **3.2**", "Python **3.9**"):
+            self.assertIn(value, text)
 
     def test_skill_names_the_topic(self):
         self.assertIn("dependency floors", SKILL.read_text())

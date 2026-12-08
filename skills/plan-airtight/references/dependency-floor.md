@@ -1,9 +1,12 @@
 # Dependency floor — what a tool may assume, and what it does when something is missing
 
-Policy for every language and tool a plan ships. Enforced today for **Python** and **bash**
-(release gates + lint rules); other languages are policy-only until their own enforcement lands.
-Every "no admin" claim below rests on a lab run (floor lab, 2026-12-08: a macOS sandbox and a
-Linux VM, both with no root and no password prompt); a claim without a run is labelled.
+Policy for every language and tool a plan ships. Enforced for **Python** and **bash** by
+run-to-completion ≥ 1.12.0 (the `python_floor` / `shell_floor` release gates) and check-code ≥ 0.7.0
+(edit-time lint); other languages are policy-only until their own enforcement lands.
+Every "no admin" claim below rests on a lab run (floor lab, 2026-12-08: a macOS sandbox — a
+non-admin account with a curated PATH and `DEVELOPER_DIR=/nonexistent` on a Mac that has Xcode, so
+not a clean machine — and a clean Debian 12 VM with no sudo; no password prompt in either); a claim
+without a run is labelled.
 
 ## Floors
 
@@ -13,10 +16,13 @@ Two floors, and a tool names which one it starts from.
   `perl` (5.34), `jq` (1.7.1, Apple build), `curl`, `tar` (BSD, unpacks `.tar.gz`/`.tar.bz2`
   itself), `shasum`, and the system tools (`ps`, `pgrep`, `sysctl`, `sw_vers`, `launchctl`,
   `osascript`, `lsof`, `vm_stat`, …). **No python3, no git**: on an untouched Mac `/usr/bin/python3`
-  and `/usr/bin/git` are Command Line Tools *shims* that only offer the CLT install (probe:
-  `DEVELOPER_DIR=/nonexistent /usr/bin/python3` → `xcrun: error: missing DEVELOPER_DIR path`). Any
-  tool must START here: it either works, or shows ONE visible reason naming the no-admin route.
-  For a Python tool that route is curl → uv → Python.
+  and `/usr/bin/git` are Command Line Tools (CLT) *shims* that only offer the CLT install (the lab
+  simulated "no CLT" with `DEVELOPER_DIR=/nonexistent`, which makes a shim print `xcrun: error:
+  missing DEVELOPER_DIR path`; *assumed:* on a real untouched Mac the shim opens an install dialog).
+  **Detect before calling:** `xcode-select -p >/dev/null 2>&1` fails when no developer dir is
+  installed — then never run `/usr/bin/python3` or `/usr/bin/git`. Any tool must START here: it
+  either works, or shows ONE visible reason naming the no-admin route. For a Python tool that route
+  is curl → uv → Python.
 - **CLT floor — the Command Line Tools present.** Adds Python **3.9** (`/usr/bin/python3`) and git
   (measured on one Mac with Xcode installed: 3.9.6; the lab ran the base floor only).
   Release gates test at this floor: `python_floor` `3.9`, `shell_floor` `3.2`.
@@ -24,8 +30,10 @@ Two floors, and a tool names which one it starts from.
   there is no macOS 25 — numbering jumped from 15 to 26). *Assumed:* `jq` ships on all three
   (measured on 27 only).
 - **Linux:** the same journey passes on a Debian 12 floor (bash 3.2, no sudo) once the floor's tool
-  list carries `gzip` and `sha256sum` — GNU `tar` execs `gzip` (BSD tar does not), and the
-  installers verify with `sha256sum` (macOS: `shasum`). `bzip2` and `unzip` are NOT assumed.
+  list carries `gzip`, `gunzip`, `sha256sum` and `ldd` (all in the Debian base image) — GNU `tar`
+  execs `gzip` (BSD tar does not), the installers verify with `sha256sum` (macOS: `shasum`), and uv
+  probes `ldd`. That all four are needed is inferred; the passing run had all four. `bzip2` and
+  `unzip` are NOT assumed.
 - *Not tested:* whether installing the CLT itself needs admin. Secondary source only; never claim it.
 
 ## Inventory
@@ -37,7 +45,7 @@ each row checked with `grep -n` against the source).
 |---|---|---|---|
 | python3 | CLT shim | 14 plugins (most hooks and CLIs) | 3 more (dev/optional) |
 | bash | base (3.2) | 7 plugins | 3 more |
-| git | CLT shim | resume, ship, guard plugins (3) | 13 more |
+| git | CLT shim | 3 plugins (resume-interrupted, run-to-completion, watch-your-step) | 13 more |
 | curl, sh, ps, pgrep, sleep, osascript, perl, jq, zsh, sysctl, … | base | — | optional features only |
 | pytest, gh, GNU parallel | absent | — | dev only (test suites, release tooling) |
 | node, npm | absent | — | dev only (one plugin's use unclassified) |
@@ -50,10 +58,11 @@ floor. Everything else core is base. Nothing absent is core.
 ## Install chain
 
 Edges are "B installs with no admin once A exists", each from a lab step that exited 0 on BOTH
-floors with nothing written outside `$HOME` and no password prompt:
+floors as a non-admin / no-sudo user with no password prompt, every installed file under `$HOME`
+(writes outside `$HOME`, e.g. to `/tmp`, were not scanned):
 
 ```
-base (curl, tar, bash, shasum|sha256sum)
+base (curl, tar, bash, shasum | Linux: gzip, sha256sum)
  ├─ uv   (curl -fsSL https://astral.sh/uv/install.sh | sh)  → ~/.local/bin/uv
  │   ├─ uv python install 3.12      → a managed CPython under ~/.local/share/uv
  │   └─ uv tool install <cli>       → ~/.local/bin/<cli>      (ruff tested)
@@ -85,10 +94,11 @@ a tool that installs a dependency must call it by its absolute path in the same 
 
 - **Only that feature is off.** The rest of the tool keeps working; never a hard failure for an
   optional dependency, never a silent degrade.
-- **One visible reason, shown once**, naming the dependency and the no-admin route as a command
-  the user can paste.
+- **One visible reason, shown once** — once per session for a hook, once per run for a CLI —
+  naming the dependency and the no-admin route as a command the user can paste.
 - **Offer to install** when a no-admin route exists AND stdin is a TTY: ask once, remember the
-  answer, and give the remembered answer a visible reset. Non-interactive (hooks, CI, a headless
+  answer, and print alongside the prompt the reset: a named command, flag or env var that clears
+  the stored answer. Non-interactive (hooks, CI, a headless
   run): never prompt — print the reason plus the command and continue.
 - A dependency with no no-admin path says so; it never suggests `sudo` as the fix.
 
@@ -101,6 +111,7 @@ a tool that installs a dependency must call it by its absolute path in the same 
   gate then runs the suite UNDER that interpreter and fails when it is absent.
 - **Never declare a floor that was not run.** A floor is a claim; its receipt is a green gate run at
   that floor, not a reading of the code.
-- Lint backs the declaration: module-top imports newer than the Python floor, bash-4-only syntax in
-  shipped shell, and `2>/dev/null` on a call whose failure is the only signal are flagged at edit
-  time.
+- Lint backs the declaration (check-code ≥ 0.7.0, at edit time): module-top imports newer than the
+  Python floor (GATED-IMPORT), bash-4-only syntax in shipped shell (BASH4-ONLY), and the silent
+  shape `NAME=$(… 2>/dev/null …) || NAME=` that turns a failure into an empty value (SILENT-STDERR,
+  advisory).

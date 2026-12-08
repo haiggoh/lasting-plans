@@ -12,8 +12,12 @@
   zsh, perl, jq, curl; no python3/git, which are Command Line Tools shims) and the CLT floor (Python
   3.9); macOS current + 2 previous; the inventory of what our plugins call; a no-admin install chain
   (uv · pixi · mise + the Claude native installer) where every edge passed a floor-lab run on macOS
-  AND Linux with no root; alternatives (micromamba, fnm) with their extra requirements; what a tool
+  AND Linux as a non-admin / no-sudo user with every installed file under `$HOME`; alternatives (micromamba, fnm) with their extra requirements; what a tool
   does when a dependency is missing; what a repo declares.
+- Final review (2026-12-08): enforcement named by version (run-to-completion ≥ 1.12.0, check-code
+  ≥ 0.7.0); a detection recipe for the CLT shims (`xcode-select -p`); the Linux floor's four extra
+  tools; "shown once" and the reset defined; entry #5's floor wording, `--no-project`, and a narrow
+  `ModuleNotFoundError` catch.
 - New `tests/test_plan_airtight_floor.py`: entry #5 and its rules, every relative link in
   baseline-practices.md resolves (a removed or dangling policy link goes RED), the policy's six
   sections, the SKILL.md topic.

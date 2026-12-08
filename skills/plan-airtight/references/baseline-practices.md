@@ -66,15 +66,16 @@ Scope: a plan that adds tests to a suite run in parallel.
 Scope: a plan that adds or changes a dependency, an interpreter or runtime requirement, or an
 optional feature.
 
-- State the floor the work assumes — base (the OS alone) or CLT (Python 3.9, bash 3.2) — per
-  [dependency-floor.md](dependency-floor.md).
+- State the floor the work assumes — base (macOS alone: bash 3.2, zsh, perl, jq, curl) or CLT
+  (the Command Line Tools: adds Python 3.9, git) — per [dependency-floor.md](dependency-floor.md).
 - Import optional dependencies lazily, in a chain from best to minimal; the last layer is VISIBLE:
   one reason, shown once, naming a root-free install route first (brew only as an option).
 - One test per layer, each hiding the layers above it (`sys.modules[name] = None` in Python; for
   a command, a PATH that lacks it: `env PATH=<dir without the tool>`).
 - Run the suite ON the floor before claiming it, and keep its `EXIT:` line: through rtc-ship's
   `python_floor` / `shell_floor` gate when the repo has an `rtc-ship.json`; otherwise directly
-  (`uv run --python 3.9 --with pytest pytest`, or the shell suite under `/bin/bash`). A floor never
-  run is never declared.
-- A fallback never hides a real bug: catch the missing dependency (`ImportError`, command not
-  found), never every error.
+  (`uv run --no-project --python 3.9 --with pytest pytest`, or the shell suite under a bash 3.2 —
+  `/bin/bash` on macOS only; Linux's is 5.x). A floor never run is never declared.
+- A fallback never hides a real bug: catch the missing dependency itself (`ModuleNotFoundError`
+  whose `e.name` is that module; command not found), never every error — a broken module that IS
+  installed must still fail loudly.
