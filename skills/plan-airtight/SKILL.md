@@ -41,7 +41,8 @@ None of these? Apply item 10 alone (every plan gets a Do-not list); skip the res
    work does not come along. Unverifiable prerequisite ⇒ pause the dependent work.
 4. **Receipts, not checkboxes.** Every phase ends with the command run, its expected observation and
    exit status, and the state invariant checked. "Not tested" is said as such, never as passed. On an
-   unexpected failure: stop that phase, diagnose, fix, rerun, show both runs.
+   unexpected failure: stop that phase, diagnose, fix, rerun, show both runs. Shared-state receipts
+   decay — re-verify at end of run: [references/receipts-and-gates.md](references/receipts-and-gates.md).
 5. **A known-bad discriminant per important behaviour.** A planted bad fixture or an isolated temporary
    mutation must turn the check red before the good case counts as green. Never plant faults in live
    files or services. If an assertion contradicts a verified fact, inspect the instrument; never weaken
@@ -54,25 +55,25 @@ None of these? Apply item 10 alone (every plan gets a Do-not list); skip the res
    → concrete harm → preventive rule → the test or receipt that detects it. Always consider: wrong
    checkout, dirty work missing from a worktree, guessed tool schema, a pipeline hiding a non-zero
    exit, a rewrite from a fragment, a green-but-inert test, secrets in receipts, one entry point
-   updated while others are not, and a lower permission read as a higher one.
+   updated while others are not, a lower permission read as a higher one, and a review promised
+   in the header but absent from the task steps.
 8. **Final delivery questions.** What is implemented versus only planned? Which receipts actually
    ran? Is user work preserved? Did the run stop at its authority boundary? Did every Do-not line's
    DETECT run, and if one fired, was that phase stopped and fixed? Which agent did each delegated
    step, and how was its work checked? State blockers plainly.
 9. **Playbook integration — fitted, never wholesale.** Before writing tasks, list the playbooks the
-   user's instructions point to (a playbooks directory, a docs folder) and read each one's header and
-   scope, not the whole file. Apply a playbook only when its scope fits the work: one
-   whose stated scope matches work this plan actually does (it ships a release, adds tests to a
-   parallel suite, introduces an install path, crosses a milestone). Fold its steps into the tasks
-   they shape, as rules the executor follows there, cited by path; do not paste the playbook in or
-   park it in an appendix. A playbook the user's instructions mark as mandatory always applies. A
-   playbook written as after-the-fact remediation often also states rules for NEW work (how to build
+   user's instructions point to (a playbooks directory, a docs folder) and read each header and
+   scope, not the file. Apply a playbook only when its scope fits the work: one
+   whose stated scope matches work this plan actually does (ships, tests, install path, milestone). Fold its steps into the
+   tasks they shape, cited by path; do not paste the playbook in or park it in an appendix. A
+   playbook the user's instructions mark as mandatory always applies. A
+   playbook written as after-the-fact remediation often also states rules for NEW work (build
    it right the first time); a plan that creates that kind of thing applies those, not the cleanup
    procedure. A playbook shapes the work the plan already does; it never widens the scope to
-   retrofit existing code — found debt becomes a recorded follow-up, not a plan task the user did not
-   ask for. A playbook headed HISTORICAL is a record: follow the canonical source it names. Record
-   the outcome in the plan's **Playbooks applied** section; name a skipped playbook only where a
-   reader would expect it to apply, with one line why. Zero applied is a valid outcome.
+   retrofit existing code — found debt becomes a recorded follow-up, not an unasked task.
+   A playbook headed HISTORICAL is a record: follow the canonical source it names. Record
+   the outcome in the plan's **Playbooks applied** section; name skipped playbooks only where
+   expected, with one line why. Zero applied is a valid outcome.
    **No playbook for a topic?** The built-in baseline in
    [references/baseline-practices.md](references/baseline-practices.md) covers milestone QC, work
    preservation, portability, right-sized tests, graceful degradation, dependency floors. Apply its

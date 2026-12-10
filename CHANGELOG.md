@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.5.0] — 2026-12-10 — obs 0160/0176/0178/0182/0184: receipts-and-gates reference (shared-state re-verify, gates in step list, symptom-first red tests, target-vs-moves, 3-verdict landing gates)
+
+### Added — `references/receipts-and-gates.md` in plan-airtight (SKILL.md is at its 1500-word cap, so the body only links it)
+
+- obs 0160: shared-state receipts decay — every step changing shared state gets a closing re-verification at end of run (report the end-of-run reading, fail on drift); exact-byte return to a pre-task snapshot size means re-measure (possible stale-copy overwrite); never quote a commit SHA without re-reading HEAD in the same turn.
+- obs 0176: when a plan publishes per task, every pre-publish gate must be a numbered checkbox inside the task, immediately before the publish receipt; adversarial line added in-body: "a review promised in the header but absent from the task steps".
+- obs 0178: with a suspected/unknown cause, the red test is prescribed from the REPORTED SYMPTOM (exact numbers/state), reproduced on real state before the fix; hypothesis-derived tests only as additions after confirmation.
+- obs 0182: numeric acceptance targets are checked against the permitted moves (one measured dry run); if unreachable, the plan states the precedence ("constraint X beats target Y; report the residual").
+- obs 0184: landing gates verify the ref exists (`git rev-parse --verify -q`), test landing by CONTENT (`git cherry` / patch-id / tree equality) where the ship tool squashes, and print three verdicts MERGED / PENDING / NO-SUCH-REF — never a two-valued `&& ||` gate.
+- Tests: `tests/test_plan_airtight_receipts.py` (3 pins: reference sections + key phrases, SKILL link + budget, genericity). Suite: pytest 251/251 (baseline 248 + 3 new). SKILL.md body trimmed to 1487/1500 to stay in budget.
+
 ## [2.4.0] — 2026-12-08 — graceful degradation and the dependency floor
 
 - **plan-airtight baseline practice #5 — graceful degradation and the dependency floor.** Applies
