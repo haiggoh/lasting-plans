@@ -427,7 +427,7 @@ def run_cli(home, *args, stdin=None):
     env.pop("CLAUDE_CONFIG_DIR", None)
     env["LASTING_PLANS_SETTLE_SECONDS"] = "0"
     env["LASTING_PLANS_TRASH_DIR"] = str(home / ".Trash")
-    return subprocess.run([sys.executable, os.path.join(ROOT, "bin", "lasting-plans")] + list(args),
+    return subprocess.run([sys.executable, os.path.join(ROOT, "bin", "lasting-plans.py")] + list(args),
                           capture_output=True, text=True, env=env, input=stdin, timeout=60)
 
 

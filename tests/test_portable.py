@@ -63,10 +63,22 @@ def test_host_to_portable_file_set_is_pinned():
         assert (PORTABLE / rel).is_file(), rel
         assert (PORTABLE / rel).read_bytes() == Path(f).read_bytes(), rel
     cli = PORTABLE / "scripts" / "lasting-plans"
-    assert cli.is_file() and cli.read_bytes() == (ROOT / "bin" / "lasting-plans").read_bytes()
-    for rel in ("skills/lasting-plans/SKILL.md", "hooks/hooks.json", "hooks/session-start.py", "VERSION"):
+    assert cli.is_file()
+    cli_text = cli.read_text(encoding="utf-8")
+    assert "$ROOT/scripts/lp-door" in cli_text and "$ROOT/bin/" not in cli_text, \
+        "portable CLI wrapper must resolve its peers in scripts/"
+    assert cli.stat().st_mode & 0o111, "portable CLI wrapper must keep the executable bit"
+    entry = PORTABLE / "scripts" / "lasting-plans.py"
+    assert entry.is_file() and entry.read_bytes() == (ROOT / "bin" / "lasting-plans.py").read_bytes()
+    hooks = (PORTABLE / "hooks" / "hooks.json").read_text(encoding="utf-8")
+    assert "scripts/lp-door" in hooks and "bin/lp-door" not in hooks, \
+        "portable hooks must reference the wrapper in scripts/"
+    for rel in ("skills/lasting-plans/SKILL.md", "hooks/session-start.py", "VERSION"):
         assert (PORTABLE / rel).is_file(), rel
         assert (PORTABLE / rel).read_bytes() == (ROOT / rel).read_bytes(), rel
+    for rel in ("scripts/lp-door", "lib/door/door.sh", "lib/door/door-uv.sh",
+                "lib/door/door-kit.json", "lib/door/needs"):
+        assert (PORTABLE / rel).is_file(), rel
 
 
 def test_portable_closure_complete_and_no_escapes():
@@ -175,8 +187,11 @@ def test_portable_cli_runs_from_portable_root():
     """Functional proof: the portable CLI lists its full subcommand tree from the portable
     root (the lib/ closure resolves via ../lib from scripts/)."""
     cli = (PORTABLE / "scripts" / "lasting-plans").resolve()
-    r = subprocess.run([sys.executable, str(cli), "--help"],
-                       capture_output=True, text=True, cwd=ROOT, timeout=15,
-                       env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    # the portable CLI is the sh door wrapper: run it through sh like the hook does,
+    # with the test interpreter's dir on PATH so the door finds a Python
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
+           "PATH": os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"]}
+    r = subprocess.run(["sh", str(cli), "--help"],
+                       capture_output=True, text=True, cwd=ROOT, timeout=30, env=env)
     assert r.returncode == 0, r.stderr
     assert "usage: lasting-plans" in r.stdout and "disaster-drill" in r.stdout, r.stdout[:200]

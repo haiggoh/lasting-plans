@@ -24,6 +24,24 @@ to its source path, and `~/Claude-playbooks` becomes a symlink to
 `~/Claude-plans/_PLAYBOOKS` (the old folder is moved — never deleted — under the state
 dir's `retired-archives/`). The GitHub repos are left untouched.
 
+## Requirements and floor
+
+Base floor = an untouched Mac: `/bin/sh`, `/bin/bash` 3.2, **no** Command Line Tools
+(`/usr/bin/python3` is then only Apple's installer shim, which is never executed), no Homebrew.
+Every entry point is a *door* routed through `bin/lp-door` (vendored `lib/door/`, drift-gated
+by `door-kit check`):
+
+| door | base-floor verdict | root-free route |
+|---|---|---|
+| `lasting-plans` CLI (`bin/lasting-plans` sh wrapper → `lp-door` → `bin/lasting-plans.py`) | REASON | CLT (`xcode-select --install`), or on a TTY one confirmed private uv-fetched Python (~20 MB) |
+| SessionStart hook (`hooks/session-start.py` via `lp-door --hook`) | WORKS (one reason on stdout, exit 0) | same |
+
+Full compatibility at the floor: **partial** — every door works or prints one reason naming the
+root-free route; a non-interactive door (a hook) never downloads anything.
+`tests/test_doors.sh` asserts WORKS/REASON for every door at the base floor
+(`floor-sandbox.sh macos --probe`). Floors declared in `rtc-ship.json`: `python_floor` 3.9,
+`shell_floor` 3.2 (door tests as the floor test command).
+
 ## Install
 
 ```

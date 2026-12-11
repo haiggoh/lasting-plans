@@ -9,5 +9,10 @@
   "version_file": "VERSION",
   "roadmap": "docs/ROADMAP.md",
 
+  "shell_floor": "3.2",
+  "shell_floor_test_cmd": "sh tests/test_doors.sh",
+  "python_floor": "3.9",
+  "python_floor_test_cmd": "sh bin/lasting-plans --help",
+
   "refresh_plugin": "lasting-plans"
 }

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.py\" 2>/dev/null || true",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/lp-door\" --hook \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.py\"",
             "timeout": 60
           }
         ]

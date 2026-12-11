@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "lib"))
 from lasting_plans import PREFIX  # noqa: E402
 
-CLI = ROOT / "bin" / "lasting-plans"
+CLI = ROOT / "bin" / "lasting-plans.py"  # Python entry; the PATH command bin/lasting-plans is the sh door wrapper
 
 
 class BrandingTests(unittest.TestCase):

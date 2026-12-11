@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.6.0] — 2026-12-12 — dependency floor: door kit vendored, hook routed through lp-door, floors declared (python 3.9 / shell 3.2)
+
+### Added — dependency floor (floor-rollout plan, Task 7 instance for lasting-plans)
+
+- **Door kit vendored** (`lib/door/` via `door-kit vendor`; drift-gated by `bin/door-kit check`,
+  which rtc-ship now runs as a ship gate). On an untouched Mac — no Command Line Tools, so
+  `/usr/bin/python3` is only Apple's installer shim — a door prints ONE reason naming the
+  root-free route instead of crashing or opening an install dialog.
+- **The SessionStart hook routes through `bin/lp-door --hook`** — the old
+  `python3 … 2>/dev/null || true` command was the audit's SILENT finding: it hid every failure,
+  including a missing Python. Hook mode now prints the reason once per session on stdout and
+  exits 0; a non-interactive door never downloads anything.
+- **CLI door split**: `bin/lasting-plans` is now the sh door wrapper; the Python entry moved to
+  `bin/lasting-plans.py` (test CLI call sites updated to the `.py` entry). Interactive mode
+  offers the private uv-fetched Python once per session on a TTY only; a previously fetched
+  Python is rediscovered via `uv python find` (local lookup, never a download).
+- **Floors declared** in `rtc-ship.json`: `python_floor` 3.9, `shell_floor` 3.2, with
+  `tests/test_doors.sh` (floor-sandbox probes asserting every door WORKS/REASON at the base
+  floor) as the floor test command. Gate receipt: suite 254/254, door-kit check pass, python
+  floor pass, shell floor (bash 3.2) pass.
+- **Portable carries the kit**: `scripts/lasting-plans` (wrapper, `$ROOT/bin/` →
+  `$ROOT/scripts/` transform), `scripts/lasting-plans.py`, `scripts/lp-door`, `lib/door/*`;
+  hooks.json's `bin/lp-door` reference is rewritten to `scripts/lp-door`. Executable bits
+  follow the host file.
+- Tests: `tests/test_doors.sh` RED first (cli CRASH, hook CRASH 127 before the wrappers);
+  `tests/test_hooks_door.py` pins the door-routed hook command and runs it under
+  `PATH=/usr/bin:/bin DEVELOPER_DIR=/nonexistent` (old command fails there; door-routed one
+  exits 0 with one reason); `test_portable.py` pins the new transform/verbatim split.
+- README gains "Requirements and floor".
+
 ## [2.5.0] — 2026-12-10 — obs 0160/0176/0178/0182/0184: receipts-and-gates reference (shared-state re-verify, gates in step list, symptom-first red tests, target-vs-moves, 3-verdict landing gates)
 
 ### Added — `references/receipts-and-gates.md` in plan-airtight (SKILL.md is at its 1500-word cap, so the body only links it)

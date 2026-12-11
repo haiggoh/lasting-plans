@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "lib"))
 from lasting_plans import classify, engine, metadata  # noqa: E402
 from lasting_plans import config as cfgmod  # noqa: E402
 
-BIN = os.path.join(ROOT, "bin", "lasting-plans")
+BIN = os.path.join(ROOT, "bin", "lasting-plans.py")  # the Python entry; bin/lasting-plans is the sh door wrapper
 OLD = time.time() - 3600
 
 

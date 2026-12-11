@@ -61,6 +61,14 @@ COPY_FILES = [
     "hooks/hooks.json",
     "hooks/session-start.py",
     "scripts/lasting-plans",
+    # the Python CLI entry (bin/lasting-plans.py) and the door wrapper (bin/lp-door),
+    # plus the vendored door kit they source — base-floor hooks must work in portable too
+    "scripts/lasting-plans.py",
+    "scripts/lp-door",
+    "lib/door/door.sh",
+    "lib/door/door-uv.sh",
+    "lib/door/door-kit.json",
+    "lib/door/needs",
     "skills/lasting-plans/SKILL.md",
     "lib/lasting_plans/__init__.py",
     "lib/lasting_plans/classify.py",
@@ -81,8 +89,17 @@ COPY_FILES = [
     "lib/lasting_plans/watch.py",
     "lib/lasting_plans/waypoints.py",
 ]
-HOST_TO_PORTABLE = {"scripts/lasting-plans": "bin/lasting-plans"}
-TRANSFORMS = {}
+HOST_TO_PORTABLE = {"scripts/lasting-plans": "bin/lasting-plans",
+                    "scripts/lasting-plans.py": "bin/lasting-plans.py",
+                    "scripts/lp-door": "bin/lp-door"}
+TRANSFORMS = {
+    # the hook references the door wrapper at bin/ on the host, scripts/ in portable
+    "hooks/hooks.json": [("${CLAUDE_PLUGIN_ROOT}/bin/lp-door",
+                          "${CLAUDE_PLUGIN_ROOT}/scripts/lp-door")],
+    # the CLI door wrapper resolves its peers via $ROOT/bin/ on the host, $ROOT/scripts/
+    # in portable
+    "scripts/lasting-plans": [("$ROOT/bin/", "$ROOT/scripts/")],
+}
 
 
 # component metadata per C2/C3 vocabulary (adaptation class / evidence level / surfaces)
@@ -111,7 +128,35 @@ COMPONENTS = [
     {"path": "scripts/lasting-plans", "kind": "script",
      "adaptation_class": "mechanical", "evidence_level": "source-inspected",
      "surfaces": {"chat": False, "cowork": True, "code": True},
-     "notes": "CLI moved bin/ -> scripts/ per C1; resolves ../lib from scripts/ unchanged"},
+     "notes": "CLI door: sh wrapper at bin/lasting-plans on the host, moved to scripts/ per C1; "
+              "$ROOT/bin/ -> $ROOT/scripts/ rewritten by TRANSFORMS; execs lp-door with the entry"},
+    {"path": "scripts/lasting-plans.py", "kind": "script",
+     "adaptation_class": "native-unchanged", "evidence_level": "source-inspected",
+     "surfaces": {"chat": False, "cowork": True, "code": True},
+     "notes": "Python CLI entry (was bin/lasting-plans before the door split); resolves "
+              "../lib from its own dir unchanged in both layouts"},
+    {"path": "scripts/lp-door", "kind": "script",
+     "adaptation_class": "mechanical", "evidence_level": "source-inspected",
+     "surfaces": {"chat": False, "cowork": True, "code": True},
+     "notes": "hook/CLI door wrapper (lib/door kit); hooks reference it as scripts/lp-door "
+              "in portable via TRANSFORMS"},
+    {"path": "lib/door/door.sh", "kind": "library",
+     "adaptation_class": "mechanical", "evidence_level": "source-inspected",
+     "surfaces": {"chat": False, "cowork": True, "code": True},
+     "notes": "vendored door kit (door-kit vendor, source run-to-completion); drift-gated by "
+              "bin/door-kit check at ship time via lib/door/door-kit.json"},
+    {"path": "lib/door/door-uv.sh", "kind": "library",
+     "adaptation_class": "mechanical", "evidence_level": "source-inspected",
+     "surfaces": {"chat": False, "cowork": True, "code": True},
+     "notes": "vendored door kit: pinned private uv for interactive doors; never on PATH"},
+    {"path": "lib/door/door-kit.json", "kind": "manifest",
+     "adaptation_class": "mechanical", "evidence_level": "source-inspected",
+     "surfaces": {"chat": False, "cowork": True, "code": True},
+     "notes": "sha256 manifest of the vendored kit; rtc-ship's door-kit check gate reads it"},
+    {"path": "lib/door/needs", "kind": "data",
+     "adaptation_class": "mechanical", "evidence_level": "source-inspected",
+     "surfaces": {"chat": False, "cowork": True, "code": True},
+     "notes": "needs-table format doc shipped with the kit"},
     {"path": "lib/lasting_plans/", "kind": "library",
      "adaptation_class": "native-unchanged", "evidence_level": "source-inspected",
      "surfaces": {"chat": False, "cowork": True, "code": True},
@@ -171,7 +216,10 @@ def build_tree(root, dest):
         else:
             with open(src, "rb") as i, open(dst, "wb") as o:
                 shutil.copyfileobj(i, o)
-        os.chmod(dst, 0o755 if rel.endswith((".sh", ".py")) or rel == "scripts/lasting-plans" else 0o644)
+        # .sh/.py stay executable as before; extensionless wrappers follow the host's
+        # executable bit (scripts/lasting-plans, scripts/lp-door)
+        os.chmod(dst, 0o755 if rel.endswith((".sh", ".py")) or os.access(src, os.X_OK)
+                 else 0o644)
     return manifest
 
 
