@@ -188,11 +188,11 @@
     "lib/lasting_plans/waypoints.py": "604d7173d6f4c9ba2e898097a9f5e21a2b22f646dd0420ebedf3111f4fdfb28a",
     "scripts/lasting-plans": "01bc74d633040c5ff3ba9eee63317b92b6d66d0195f7902b3776493e5c6c2220",
     "scripts/lasting-plans.py": "5a763aeeff1bfdfaa7cfe935318a108d9e25bfb0d02081599b92afb90c78f720",
-    "scripts/lp-door": "ec53f2f288023de2e1d58c1465e076753c7b4c1d91336afe66a99afc3269896c",
+    "scripts/lp-door": "63d27cad3ead0db1fdb138e2770aa8b11a2461a5b5060035679f58675975b048",
     "skills/lasting-plans/SKILL.md": "1f293fd9891a226f593a7d400aca993feb5ac31899a0dbdc1e747d86bf8c5bc0"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "5cf18548adc1d433fc551ceb58e28b11c918462f",
+  "source_commit": "9f934cdd7f3a4542646dae1b0d0f48f74a267872",
   "source_repo": "haiggoh/lasting-plans",
   "transform_version": "1"
 }

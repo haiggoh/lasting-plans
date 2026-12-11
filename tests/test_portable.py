@@ -76,9 +76,12 @@ def test_host_to_portable_file_set_is_pinned():
     for rel in ("skills/lasting-plans/SKILL.md", "hooks/session-start.py", "VERSION"):
         assert (PORTABLE / rel).is_file(), rel
         assert (PORTABLE / rel).read_bytes() == (ROOT / rel).read_bytes(), rel
-    for rel in ("scripts/lp-door", "lib/door/door.sh", "lib/door/door-uv.sh",
-                "lib/door/door-kit.json", "lib/door/needs"):
+    for rel in ("lib/door/door.sh", "lib/door/door-uv.sh", "lib/door/door-kit.json",
+                "lib/door/needs"):
         assert (PORTABLE / rel).is_file(), rel
+        assert (PORTABLE / rel).read_bytes() == (ROOT / rel).read_bytes(), rel
+    assert (PORTABLE / "scripts" / "lp-door").is_file()
+    assert (PORTABLE / "scripts" / "lp-door").read_bytes() == (ROOT / "bin" / "lp-door").read_bytes()
 
 
 def test_portable_closure_complete_and_no_escapes():

@@ -93,7 +93,9 @@ if [ -z "$py" ] && [ "$MODE" != "hook" ] && door_is_tty; then
           if py_out=$("$uv" python find 3.9 2>/dev/null); then
             py=$py_out
           else
+            # exit here: falling through would stack a second, generic reason on stderr
             printf '%s\n' "lp-door: uv is installed but 'uv python find 3.9' found no Python 3.9 — run 'uv python install 3.9' once on a terminal" >&2
+            exit 1
           fi
         fi ;;
     esac
