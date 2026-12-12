@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.6.1] — 2026-12-12 — plan-airtight: paid-subagents authority row
+
+### Added
+
+- **plan-airtight template: a `Paid subagents` authority-matrix row.** Format
+  `paid-subagents: allowed [model: M] [calls: N] — source-session: <sid> — "<user's verbatim words>"`,
+  included only when the user asked for paid agents while planning. A cap is optional; `calls: N`
+  is an estimated minimum that the arming tool buffers. free-agents 0.81.0's
+  `fa_paid_grant.py --plan` reads the row, proves the quote in the named session's transcript
+  and grants the executing session only — no global `route agent paid` switch.
+
 ## [2.6.0] — 2026-12-12 — dependency floor: door kit vendored, hook routed through lp-door, floors declared (python 3.9 / shell 3.2)
 
 ### Added — dependency floor (floor-rollout plan, Task 7 instance for lasting-plans)

@@ -43,6 +43,12 @@ expect them, with one line why. "None apply" is a valid entry.
 | Commit / publish a feature branch | | tests + staged diff review |
 | Merge / tag / release / deploy | | separate authorization |
 | Live APIs / downloads / deletion / process control | | safe fixture or explicit approval |
+| Paid subagents (Sonnet/Opus…) beside the main driver | only when the USER explicitly asked | `paid-subagents: allowed [model: M] [calls: N] — source-session: <sid> — "<user's verbatim words>"` |
+
+**Paid-subagents row:** include it only when the user asked for paid agents in this planning
+session; copy their words verbatim and this session's id. A cap is optional — uncapped is
+legitimate; `calls: N` is your ESTIMATED minimum and the arming tool adds headroom (free-agents
+`fa_paid_grant.py --plan <this plan>` stores `max(2N, N+4)`, proving the quote in that session).
 
 For every row that needs separate user permission, write the exact question beside it. On reaching
 that gate the executor asks ONE question (AskUserQuestion when interactive) with the gate, the
