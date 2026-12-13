@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.6.2] — 2026-12-13 — repair loop fix: real "(N)" copies are not wedge junk; SessionStart no longer waits on repair
+
+### Fixed
+
+- **The stale_wedge / re-mirror repair loop.** A `name (2).md` copy that exists in the source
+  under its own name is a live document, but `stale_wedge` matched it by name alone: repair
+  `git rm`'d it, the next scan mirrored it back, `archive_missing` restored the base — every few
+  minutes, forever (measured: 69,541 repair records, 94,312 repair backups, 9 commits per pass).
+  Such copies are now skipped; real crash wedges (source named after the base) are still flagged.
+  Sandbox replay on a copy of a real looping archive: 3 one-time restores, then 0 commits per pass.
+- **SessionStart blocked for its full 60 s timeout.** The hook ran its own repair pass even
+  though the running launchd watcher repairs after every scan; mid-loop that pass held the
+  session start until the hook was cancelled. The hook now repairs only when the watcher is
+  down or stages an older version.
+
 ## [2.6.1] — 2026-12-12 — plan-airtight: paid-subagents authority row
 
 ### Added
