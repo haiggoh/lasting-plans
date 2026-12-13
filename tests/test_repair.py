@@ -686,3 +686,11 @@ def test_hook_leaves_repair_to_a_live_watcher(home, monkeypatch, running, expect
     monkeypatch.setattr(sys, "argv", ["session-start.py"])
     assert _load_hook().main() == 0
     assert bool(calls) == expect_repair
+
+
+def test_fix_stale_wedge_non_wedge_name_is_refused_not_crashed(home, tmp_path):
+    put(src(home) / "a.md", "# a\n")
+    scan()
+    issue = {"key": "stale_wedge:notes.json", "kind": "stale_wedge", "path": "notes.json", "detail": ""}
+    assert repair.FIXERS["stale_wedge"](engine.Library(), issue, str(tmp_path)) == \
+        (False, "not a wedge-shaped name: notes.json")

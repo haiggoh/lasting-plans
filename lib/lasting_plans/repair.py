@@ -294,6 +294,8 @@ def _fix_stale_wedge(lib, issue, backup):
     ar = issue["path"]
     ar2 = ar[:-len(".lp-case-tmp")] if ar.endswith(".lp-case-tmp") else ar
     m = _re.match(r"^(.*?)( \(\d+\))?(\.(md|markdown|txt)(\.[^/]*)?)$", ar2, _re.I)
+    if not m:
+        return False, "not a wedge-shaped name: %s" % ar
     base = m.group(1) + (m.group(3) or "")
     if not os.path.exists(os.path.join(lib.root, base)):
         return False, "base %s missing" % base
