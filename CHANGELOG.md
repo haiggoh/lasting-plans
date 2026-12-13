@@ -14,6 +14,8 @@
   though the running launchd watcher repairs after every scan; mid-loop that pass held the
   session start until the hook was cancelled. The hook now repairs only when the watcher is
   down or stages an older version.
+- `_fix_stale_wedge` now refuses a name that is not wedge-shaped instead of crashing on a
+  `None` regex match (a latent Pyright `reportOptionalMemberAccess`).
 
 ## [2.6.1] — 2026-12-12 — plan-airtight: paid-subagents authority row
 
