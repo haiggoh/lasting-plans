@@ -94,6 +94,11 @@ def collect_issues(lib, res=None):
         if not m:
             continue
         base = m.group(1) + (m.group(3) or "")
+        # a "(N)" copy whose own-named source still exists is a live document, not junk:
+        # flagging it made repair and the next scan undo each other forever (2026-12-13)
+        s = d.sc.get("source_relpath")
+        if s and os.path.basename(s) == os.path.basename(ar) and os.path.exists(os.path.join(lib.source, s)):
+            continue
         if base != ar and os.path.exists(os.path.join(lib.root, base)):
             add("stale_wedge", ar, "wedge copy; base %s exists" % base)
     # empty folders in the archive (no docs, nothing tracked under them)

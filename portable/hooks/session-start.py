@@ -52,10 +52,12 @@ def main():
                          % cfg["archive_root"])
         if res.events and first:
             notes.append("imported %d document(s)" % len(res.events))
+        watcher_live = False
         if cfg["scheduler_enabled"] and scheduler.supported():
             stamp = os.path.join(scheduler.install_dir(), "VERSION")
             staged = open(stamp).read().strip() if os.path.exists(stamp) else None
             st = scheduler.state()
+            watcher_live = bool(st.get("running")) and staged == __version__
             if not st.get("installed") or staged != __version__:
                 ok, msg = scheduler.install(LIB)  # stage_code writes the VERSION stamp
                 if ok:
@@ -65,8 +67,11 @@ def main():
                     repair.note_issue("watcher_down", "watcher", "install failed: %s" % msg)
         if auto:
             from lasting_plans import repair
-            out = repair.run(lib, res)
-            del out  # fixes are journaled; `doctor` shows them
+            if not watcher_live:
+                # the running watcher repairs after every scan (watch.py); repeating it here
+                # only made the session wait on Git commits
+                out = repair.run(lib, res)
+                del out  # fixes are journaled; `doctor` shows them
             alerts = repair.alerts()
             if alerts:
                 oldest = min(a.get("first_seen_utc") or "" for a in alerts)[:10]

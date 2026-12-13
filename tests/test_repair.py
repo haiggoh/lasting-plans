@@ -625,3 +625,64 @@ def test_migration_runs_before_any_other_git_write(home, monkeypatch):
     repair.run(engine.Library())
     assert order and order[0] == "install", order[:5]
     assert cfgmod.load()["layout"] == 2
+
+
+def test_real_source_copy_is_not_a_stale_wedge(home):
+    """Regression (2026-12-13): a "(2)" copy that EXISTS in the source is a live document,
+    not crash junk. Flagging it made repair git-rm it, the next scan re-mirror it, and the
+    loop repeat forever (94k repair backups, a 60 s SessionStart hook)."""
+    put(src(home) / "_ARCHIVED" / "a.md", "# same\n")
+    put(src(home) / "_ARCHIVED" / "a (2).md", "# same\n")
+    scan()
+    assert (arch(home) / "_ARCHIVED" / "a (2).md").exists()
+    assert not [k for k in issues(home) if k.startswith("stale_wedge:")]
+    # and a full repair + rescan pass leaves the archive alone (converges, no new commits)
+    head = git(arch(home), "rev-parse", "HEAD").strip()
+    for _ in range(2):
+        repair.run(engine.Library(), scan())
+    assert git(arch(home), "rev-parse", "HEAD").strip() == head
+    assert (arch(home) / "_ARCHIVED" / "a (2).md").exists()
+
+
+def test_crash_wedge_with_base_source_still_flagged(home):
+    """The original wedge junk: sidecar archive points at "(2)" while its SOURCE is the base."""
+    put(src(home) / "a.md", "# a\n")
+    scan()
+    lib = engine.Library()
+    sc = lib.docs[0].sc
+    os.rename(arch(home) / "a.md", arch(home) / "a (2).md")
+    put(arch(home) / "a.md", "# a\n")
+    sc["archive_relpath"] = "a (2).md"
+    engine.write_sidecar(str(arch(home)), sc)
+    assert "stale_wedge:a (2).md" in issues(home)
+
+
+def _load_hook():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("lp_session_start", os.path.join(ROOT, "hooks", "session-start.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize("running,expect_repair", [(True, False), (False, True)])
+def test_hook_leaves_repair_to_a_live_watcher(home, monkeypatch, running, expect_repair):
+    """2026-12-13: the hook's own repair pass blocked SessionStart for 60 s; a live watcher
+    already repairs after every scan, so the hook skips it then (and still repairs when down)."""
+    from lasting_plans import __version__, scheduler
+    _hook_config(home, {"scheduler_enabled": True})
+    put(src(home) / "a.md", "# a\n")
+    scan()
+    stamp = os.path.join(str(home), "stage")
+    os.makedirs(stamp)
+    with open(os.path.join(stamp, "VERSION"), "w") as f:
+        f.write(__version__)
+    monkeypatch.setattr(scheduler, "supported", lambda: True)
+    monkeypatch.setattr(scheduler, "install_dir", lambda: stamp)
+    monkeypatch.setattr(scheduler, "state", lambda: {"installed": True, "running": running})
+    monkeypatch.setattr(scheduler, "install", lambda lib: (True, "ok"))
+    calls = []
+    monkeypatch.setattr(repair, "run", lambda *a, **k: calls.append(1))
+    monkeypatch.setattr(sys, "argv", ["session-start.py"])
+    assert _load_hook().main() == 0
+    assert bool(calls) == expect_repair
