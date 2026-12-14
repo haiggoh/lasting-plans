@@ -49,8 +49,10 @@ def test_r3_untracked_plan_with_custom_name_fails():
 
 
 def test_r4_prose_create_word_does_not_skip_the_line():
-    # Mutation (probe.py:19): CREATE_RE -> `re.compile(r"Create")` would skip every line
-    # whose prose contains the word "create".
+    # Mutation (probe.py:19 + the match call at 104): the pattern-only form is a NO-OP while
+    # CREATE_RE is used as .match(ln): the "^<optional bullet>Create:" anchor and .match both
+    # pin to line start. The effective mutation is .match -> .search AND dropping the anchor,
+    # drilled 2026-12-14 (pattern-only form stayed green; both changes together go red).
     with tempfile.TemporaryDirectory() as t:
         repo = _repo(t)
         p = _plan(repo, "Run `absent-tool-zzq --build` to create the artifacts.\n")
@@ -184,7 +186,8 @@ def test_gitignored_input_is_flagged():
                         "commit", "-qm", "ignore"], check=True)
         p = _plan(repo, "Read `secret-zz.txt` before running.\n")
         res = probe.probe(str(p))
-        assert _status(res, "secret-zz.txt") == "UNTRACKED"
+        # Re-QC item 29: "!!" gets its own status - an ignored file is not "untracked".
+        assert _status(res, "secret-zz.txt") == "IGNORED"
         assert res["exit"] == 1
 
 
@@ -207,3 +210,114 @@ def test_render_is_ascii_safe():
         res["findings"].append({"token": "x", "line": 1, "status": "NOGIT",
                                 "detail": "outside any git repository"})
         probe.render(res).encode("ascii")
+
+
+def test_negation_with_intervening_prose_still_probes():
+    # Re-QC item 23: a negation word anywhere in the prefix is too wide - a token after
+    # intervening prose ("There is no simpler way: run `x`") is not a stated absence.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        p = _plan(repo, "\n".join([
+            "There is no simpler way: run `absent-cli-zzq --dry-run`.",
+            "There is no `bin/legacy-zz.sh`, use `bin/replacement-zz.sh` instead.",
+            "Edit `hooks/real.py`.",
+        ]) + "\n")
+        res = probe.probe(str(p))
+        assert _status(res, "absent-cli-zzq --dry-run") == "MISSING"
+        assert _status(res, "bin/replacement-zz.sh") == "MISSING"
+        assert _status(res, "bin/legacy-zz.sh") is None, res["findings"]
+        assert res["exit"] == 1
+
+
+def test_redirection_target_is_not_an_argument():
+    # Re-QC item 24: `cat in.txt > out.txt` - out.txt is created by the command.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        p = _plan(repo, "Save with `cat hooks/real.py > absent-out.txt`.\n")
+        res = probe.probe(str(p))
+        assert [f["token"] for f in res["findings"]] == ["hooks/real.py"], res["findings"]
+        assert res["exit"] == 0, res
+
+
+def test_untracked_directory_is_flagged():
+    # Re-QC item 27: a handed-over directory is as absent from a HEAD worktree as a file.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        (repo / "stray-dir").mkdir()
+        (repo / "stray-dir" / "x.txt").write_text("x\n")
+        p = _plan(repo, "Inspect `stray-dir/` for outputs.\n")
+        res = probe.probe(str(p))
+        assert _status(res, "stray-dir/") == "UNTRACKED"
+        assert res["exit"] == 1
+
+
+def test_ignore_entry_silences_a_file_argument():
+    # Re-QC item 37: probe-ignore matched only the first word, not file-shaped arguments.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        (repo / "scripts").mkdir()
+        (repo / "scripts" / "run-ok.sh").write_text("#!/bin/sh\n")
+        subprocess.run(["git", "-C", str(repo), "add", "scripts/run-ok.sh"], check=True)
+        subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t",
+                        "commit", "-qm", "script"], check=True)
+        p = _plan(repo, "probe-ignore: run-ok.sh\nRun `./scripts/run-ok.sh run-ok.sh`.\n")
+        res = probe.probe(str(p))
+        assert [f["token"] for f in res["findings"]] == ["./scripts/run-ok.sh"], res["findings"]
+        assert res["exit"] == 0, res
+
+
+def test_plan_in_subdirectory_resolves_against_its_own_dir():
+    # Re-QC item 1: repo == plan_dir in every other test, so _resolve's plan_dir fallback is
+    # unproven (mutation `for base in (repo,):` stayed green suite-wide).
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        (repo / "docs").mkdir()
+        (repo / "docs" / "sibling.md").write_text("x\n")
+        subprocess.run(["git", "-C", str(repo), "add", "docs/sibling.md"], check=True)
+        subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t",
+                        "commit", "-qm", "docs"], check=True)
+        p = _plan(repo, "Read `sibling.md` next to this plan.\n", name="docs/plan.md")
+        res = probe.probe(str(p))
+        assert _status(res, "sibling.md") == "OK", res["findings"]
+        assert res["exit"] == 0, res
+
+
+def test_assignment_value_path_is_probed():
+    # Re-QC item 18: a `--key=value` token carries a real path; only quoted expressions skip.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        p = _plan(repo, "Configure `git --git-dir=absent-dir-zz/.git status`.\n")
+        res = probe.probe(str(p))
+        assert _status(res, "absent-dir-zz/.git") == "MISSING"
+        assert res["exit"] == 1
+
+
+def test_command_v_checks_the_named_command():
+    # Re-QC item 19: `command -v <name>` reported OK without ever checking <name>.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        p = _plan(repo, "Check `command -v rtc-ship-absent` before shipping.\n")
+        res = probe.probe(str(p))
+        assert any(f["status"] == "MISSING" for f in res["findings"]), res["findings"]
+        assert res["exit"] == 1
+
+
+def test_builtin_directory_target_is_probed():
+    # Re-QC item 20: `cd <dir>` targets must exist; the file-shape filter silently skipped them.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        p = _plan(repo, "Then `cd docs/absent-zz` and continue.\n")
+        res = probe.probe(str(p))
+        assert _status(res, "docs/absent-zz") == "MISSING"
+        assert res["exit"] == 1
+
+
+def test_long_dotfile_extensions_are_probed():
+    # Re-QC item 22: the 7-char extension cap silently skipped .gitignore/.editorconfig.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        p = _plan(repo, "Read `.gitignore` and `.editorconfig`.\n")
+        res = probe.probe(str(p))
+        assert _status(res, ".gitignore") == "MISSING"
+        assert _status(res, ".editorconfig") == "MISSING"
+        assert res["exit"] == 1

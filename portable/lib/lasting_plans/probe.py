@@ -23,8 +23,9 @@ IGNORE_RE = re.compile(r"^\s*probe-ignore:\s*(.+)$", re.IGNORECASE)
 CLI_WORD_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._+-]*$")
 LINE_SUFFIX_RE = re.compile(r":\d+(?:-\d+)?$")
 PLACEHOLDER = ("<", ">", "*", "$", "{", "}", "…", "...", "?")
-FAILING = ("MISSING", "UNTRACKED", "DIRTY", "NOGIT")
+FAILING = ("MISSING", "UNTRACKED", "DIRTY", "IGNORED", "NOGIT")
 SEG_RE = re.compile(r"&&|\|\||\||;")
+CLAUSE_RE = re.compile(r"[.:;!?]")  # a negation binds only within its own clause
 BUILTINS = frozenset("source export type eval exec cd umask alias unalias set unset read shift "
                      "return trap wait jobs fg bg pushd popd dirs let hash ulimit command "
                      "builtin caller declare local mapfile readarray shopt suspend disown "
@@ -39,8 +40,8 @@ def _toplevel(path):
 
 
 def _git_state(path, repo_top):
-    """None (clean or outside repo_top), 'UNTRACKED' or 'DIRTY' for a FILE inside repo_top."""
-    if not repo_top or not os.path.isfile(path):
+    """None (clean or outside repo_top), or UNTRACKED/DIRTY/IGNORED for a path inside repo_top."""
+    if not repo_top or not os.path.exists(path):
         return None
     real, top = os.path.realpath(path), os.path.realpath(repo_top)
     if not real.startswith(top + os.sep):
@@ -50,8 +51,9 @@ def _git_state(path, repo_top):
     code = r.stdout[:2]
     if not code.strip():
         return None
-    # "!!" = gitignored: a worktree cut from HEAD does not contain it either.
-    return "UNTRACKED" if code in ("??", "!!") else "DIRTY"
+    if code == "!!":
+        return "IGNORED"
+    return "UNTRACKED" if code == "??" else "DIRTY"
 
 
 def _resolve(tok, repo, plan_dir):
@@ -71,7 +73,8 @@ def _is_pathish(word):
 
 def _has_ext(word):
     # Letter-initial extension only: `v1.0` / `release/v2.0` are versions/refs, not files.
-    return bool(re.search(r"\.[A-Za-z][A-Za-z0-9]{0,7}$", LINE_SUFFIX_RE.sub("", word).rstrip("/")))
+    # The cap (15) covers real dotfiles (.gitignore, .editorconfig) without matching versions.
+    return bool(re.search(r"\.[A-Za-z][A-Za-z0-9]{0,15}$", LINE_SUFFIX_RE.sub("", word).rstrip("/")))
 
 
 def _is_filepath(word):
@@ -86,6 +89,31 @@ def _is_fileword(word):
     if "/" in word or word.startswith(("~", "./", "../")) or any(c in word for c in PLACEHOLDER):
         return False
     return _has_ext(word)
+
+
+def _args_of(words, ignore):
+    """File-shaped arguments: plain flags excluded, `k=value` tails and ignored entries in."""
+    out = []
+    for w in words[1:]:
+        tail = w.split("=", 1)[1] if "=" in w else w
+        if (w.startswith("-") and "=" not in w) or w in ignore or tail in ignore:
+            continue
+        if _is_fileword(tail) or (_is_pathish(tail) and _has_ext(tail)):
+            out.append(tail)
+    return out
+
+
+def _check_names(words, ignore, add, n):
+    """`command -v <name>` / `type -a <name>`: the named command must be on PATH."""
+    name_flags = {"-v", "-V", "-a", "--all", "-p", "--path", "--describe", "-t"}
+    if not any(w in name_flags for w in words[1:]):
+        return
+    for w in words[1:]:
+        if w.startswith("-") or w in ignore:
+            continue
+        if CLI_WORD_RE.match(w) and not shutil.which(w):
+            add(w, n, "MISSING", "command %r is not on PATH - probe it (`command -v`) "
+                "or name the real script by path" % w)
 
 
 def probe(plan, repo=None):
@@ -111,7 +139,10 @@ def probe(plan, repo=None):
                 "or state its absence in prose" % p)
             return
         st = _git_state(p, repo_top)
-        if st:
+        if st == "IGNORED":
+            add(tok, n, st, "ignored by git - a worktree cut from HEAD will not contain it; "
+                "name it on a probe-ignore: line if the absence is deliberate")
+        elif st:
             add(tok, n, st, "%s in git - a worktree cut from HEAD will not contain this version; "
                 "commit it before handoff" % st.lower())
         else:
@@ -124,11 +155,13 @@ def probe(plan, repo=None):
             # A negation binds to the token it precedes, not to the whole line: "There is
             # no `a`" is a stated absence, but "use `b` instead" is a replacement claim.
             prefix, prev = ln[prev:m.start()], m.end()
-            if "=" in tok or CREATE_RE.match(ln) or IGNORE_RE.match(ln) or NEGATION_RE.search(prefix):
+            if ('"' in tok or "'" in tok or CREATE_RE.match(ln) or IGNORE_RE.match(ln)
+                    or NEGATION_RE.search(CLAUSE_RE.split(prefix)[-1])):
                 continue
             for seg in SEG_RE.split(tok):
-                seg = seg.strip()
-                if not seg:
+                # a redirect target is created, not claimed - but never split "<placeholder>"
+                seg = re.split(r"\s>>?\s*", seg.strip(), maxsplit=1)[0]
+                if not seg.strip():
                     continue
                 words = seg.split()
                 if not words or words[0].startswith("-"):
@@ -136,9 +169,7 @@ def probe(plan, repo=None):
                 first = words[0]
                 if first in ignore:
                     continue
-                # Only file-shaped args: a bare dir arg is often a destination the command creates.
-                args = [w for w in words[1:]
-                        if not w.startswith("-") and (_is_fileword(w) or (_is_pathish(w) and _has_ext(w)))]
+                args = _args_of(words, ignore)
                 if len(words) == 1:
                     if _is_filepath(first) or _is_fileword(first):
                         check_path(seg, first, n)
@@ -150,6 +181,16 @@ def probe(plan, repo=None):
                 elif CLI_WORD_RE.match(first):
                     if first in BUILTINS:
                         add(seg, n, "OK", "shell builtin")
+                        if first in ("command", "type"):
+                            _check_names(words, ignore, add, n)
+                        else:
+                            # cd/source/export targets must exist even when not file-shaped.
+                            for w in words[1:]:
+                                tail = w.split("=", 1)[1] if "=" in w else w
+                                if (w.startswith("-") and "=" not in w) or w in ignore or tail in ignore:
+                                    continue
+                                if _is_pathish(tail) or _is_fileword(tail):
+                                    check_path(tail, tail, n)
                     elif not shutil.which(first):
                         add(seg, n, "MISSING", "command %r is not on PATH - probe it "
                             "(`command -v`) or name the real script by path" % first)
