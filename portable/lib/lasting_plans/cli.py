@@ -660,6 +660,20 @@ def cmd_complete(args):
     return 0
 
 
+def cmd_probe(args):
+    """Authoring-time probes: every backticked path/command exists; handed-over files committed."""
+    from . import probe
+    if not os.path.isfile(os.path.expanduser(args.plan)):
+        print("%s: no such plan file %r" % (PREFIX, args.plan), file=sys.stderr)
+        return 2
+    if args.repo and not os.path.isdir(os.path.expanduser(args.repo)):
+        print("%s: --repo %r is not a directory" % (PREFIX, args.repo), file=sys.stderr)
+        return 2
+    res = probe.probe(args.plan, args.repo)
+    out(args, probe.render(res), res)
+    return res["exit"]
+
+
 def cmd_import(args):
     """Import a document from archive to source folder (reverse import)."""
     lib = engine.Library()
@@ -949,6 +963,7 @@ MENU = [
     ("repair", "Repair now (what the background does)", []),
     ("repair --dry-run", "Preview repairs and sort moves", []),
     ("complete", "Mark a plan completed (moves it to _ARCHIVED)", ["ref"]),
+    ("probe", "Probe a plan's paths/commands before handoff", ["plan"]),
     ("behaviour", "Behaviour settings (opt-outs)", []),
     ("remote status", "Remote backup status", []),
     ("settings show", "Show settings", []),
@@ -1073,6 +1088,9 @@ def build_parser():
     s = add("complete", cmd_complete, "mark a plan completed (sets **Status:** and moves it to _ARCHIVED/ now)")
     s.add_argument("ref", help="document id, prefix, or path")
     s.add_argument("--dry-run", action="store_true", help="show what would happen")
+    s = add("probe", cmd_probe, "before handoff: check every backticked path/command in a plan exists and its handed-over files are committed (exit 1 on any gap)")
+    s.add_argument("plan", help="path to the plan file")
+    s.add_argument("--repo", help="the code repo the plan targets (default: the plan's git toplevel)")
     s = add("import", cmd_import, "opt-in copy from archive to source folder (reverse import)")
     s.add_argument("ref", help="document id, prefix, or path fragment")
     s.add_argument("--force-playbook", action="store_true", help="allow importing playbooks (default: plans only)")

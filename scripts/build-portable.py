@@ -79,6 +79,7 @@ COPY_FILES = [
     "lib/lasting_plans/library.py",
     "lib/lasting_plans/metadata.py",
     "lib/lasting_plans/migrate.py",
+    "lib/lasting_plans/probe.py",
     "lib/lasting_plans/recover.py",
     "lib/lasting_plans/repair.py",
     "lib/lasting_plans/rescue.py",
