@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.7.0] — 2026-12-14 — probe: authoring-time barrier for plan handoff
+
+### Added
+- **`lasting-plans probe <plan>`** — an authoring-time barrier for plans about to be handed to
+  another session: every backticked path and command a plan names must exist, and every file it
+  hands over must be committed, because a worktree cut from HEAD does not carry untracked or
+  dirty files. Exit 1 on any MISSING/UNTRACKED/DIRTY/IGNORED/NOGIT finding, and on zero probeable
+  tokens (an empty extraction proves nothing). Measured 2026-12-14: two free models wrote and
+  cross-reviewed a plan that named a nonexistent `rtc-ship` CLI and lived untracked in the repo
+  its executor branched from; the tool flags both shapes on that real pre-v4 plan.
+- **`skills/plan-airtight/references/authoring-probes.md`** — authoring-time probes (label each
+  fact "confirmed live"), a correction is a new claim, a reachability trace per new state,
+  in-place review integration, and a dry-walk review brief; linked from the skill's item 1.
+
+### Fixed
+- Probe semantics after two independent QC rounds (36 tests, all mutation-drilled): a negation
+  binds to the token it precedes within its clause (the replacement claim in "There is no `x`,
+  use `y` instead" is probed); root-level files with letter-initial extensions (`spec.md`,
+  `.gitignore`) are probed as paths while version/ref shapes (`v1.0`, `release/v2.0`) are not;
+  dirty plans fail like untracked ones; gitignored inputs get their own IGNORED status; handed-over
+  directories are flagged; a plan outside any repo fails with NOGIT; shell builtins pass while
+  their targets (`cd docs/absent`, `source .profile`, `command -v <name>`) stay probed; commands
+  chained after `&&`/`;`/`||` are each probed; path-first commands check their file arguments,
+  including `--key=value` tails; redirect targets (` > out.txt`) are created, not claimed; output
+  is ASCII-safe.
+
 ## [2.6.3] — 2026-12-13 — door-kit shim no longer loops on itself
 
 ### Fixed

@@ -160,8 +160,8 @@
     }
   ],
   "files": {
-    ".claude-plugin/plugin.json": "cbdfe90135d30472ebe6531c28bd1029f6e4c33bfb3509cc8f81ffdee2a9e409",
-    "VERSION": "7e40e59528881b8c5f355b4e1bf7027a2a357b20afbca3f8e029c6b99978cf57",
+    ".claude-plugin/plugin.json": "0aadf4dffb237f3a5396dc171fc66e8d15cb89408815ddf94b8ba301ff853586",
+    "VERSION": "362148d7721ad4a1bb64981ff8d604ef7f4d22267ea8845042f54f90940f24fd",
     "hooks/hooks.json": "cfe0b2e60110907568dd0114f2d0a472945ebe795963df27350efcce1fa5c571",
     "hooks/session-start.py": "44cfff777699d0852b4b5fb641943b1fe05f157edc579991e860c8b78850a881",
     "lib/door/door-kit.json": "67b231cde9e59d1f5219b0bc2b3ace1dc0ec6d63da8a98b1dda3db528537d42a",
@@ -193,7 +193,7 @@
     "skills/lasting-plans/SKILL.md": "1f293fd9891a226f593a7d400aca993feb5ac31899a0dbdc1e747d86bf8c5bc0"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "e77741de2b9e4bc4fc9e1e5542917bc8c00723f8",
+  "source_commit": "4d7de45ea9360e4131446010886518929a92e8d1",
   "source_repo": "haiggoh/lasting-plans",
   "transform_version": "1"
 }
