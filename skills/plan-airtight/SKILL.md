@@ -25,6 +25,7 @@ None of these? Apply item 10 alone (every plan gets a Do-not list); skip the res
 
 1. **Self-contained context.** Label every fact *confirmed live*, *dated observation*, *decision* or
    *unknown to inspect*. Never present a guessed path or command as proven. No secrets.
+   Probe before handoff: [references/authoring-probes.md](references/authoring-probes.md).
 2. **Authority matrix.** For each operation: allowed now / allowed after a named gate / needs separate
    user permission / prohibited. Silence is not permission. Clearance for one boundary never implies
    the next: publishing a branch does not authorize a merge, a merge does not authorize a release.
