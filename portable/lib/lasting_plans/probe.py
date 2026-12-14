@@ -5,8 +5,10 @@ committed: a worktree cut from HEAD does not carry untracked or dirty files. Mea
 2026-12-14: two free models wrote and cross-reviewed a plan that named a nonexistent `rtc-ship`
 CLI and lived untracked in the repo its executor would branch from.
 
-shortcut: inline backticks only (fenced blocks are not probed); prose words that look like a
-CLI name need a `probe-ignore:` line — upgrade if false positives dominate in practice.
+shortcut: inline backticks only (fenced blocks are not probed); a single bare word is treated as
+an identifier, not a command or path (a lone `rtc-ship` is not PATH-checked — QC M1 dissent,
+2026-12-14); lone directories and absolute non-repo routes (e.g. `/api/v1/x`) are still probed
+as paths — add a `probe-ignore:` line when a plan needs them skipped.
 """
 import os
 import re
@@ -21,13 +23,18 @@ IGNORE_RE = re.compile(r"^\s*probe-ignore:\s*(.+)$", re.IGNORECASE)
 CLI_WORD_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._+-]*$")
 LINE_SUFFIX_RE = re.compile(r":\d+(?:-\d+)?$")
 PLACEHOLDER = ("<", ">", "*", "$", "{", "}", "…", "...", "?")
-FAILING = ("MISSING", "UNTRACKED", "DIRTY")
+FAILING = ("MISSING", "UNTRACKED", "DIRTY", "NOGIT")
+SEG_RE = re.compile(r"&&|\|\||\||;")
+BUILTINS = frozenset("source export type eval exec cd umask alias unalias set unset read shift "
+                     "return trap wait jobs fg bg pushd popd dirs let hash ulimit command "
+                     "builtin caller declare local mapfile readarray shopt suspend disown "
+                     "enable help history logout".split())
 
 
 def _toplevel(path):
     d = path if os.path.isdir(path) else os.path.dirname(path)
     r = subprocess.run(["git", "-C", d or ".", "rev-parse", "--show-toplevel"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, errors="replace")
     return r.stdout.strip() if r.returncode == 0 else None
 
 
@@ -38,12 +45,13 @@ def _git_state(path, repo_top):
     real, top = os.path.realpath(path), os.path.realpath(repo_top)
     if not real.startswith(top + os.sep):
         return None
-    r = subprocess.run(["git", "-C", top, "status", "--porcelain", "--", real],
-                       capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", top, "status", "--porcelain", "--ignored", "--", real],
+                       capture_output=True, text=True, errors="replace")
     code = r.stdout[:2]
     if not code.strip():
         return None
-    return "UNTRACKED" if code == "??" else "DIRTY"
+    # "!!" = gitignored: a worktree cut from HEAD does not contain it either.
+    return "UNTRACKED" if code in ("??", "!!") else "DIRTY"
 
 
 def _resolve(tok, repo, plan_dir):
@@ -62,7 +70,8 @@ def _is_pathish(word):
 
 
 def _has_ext(word):
-    return bool(re.search(r"\.[A-Za-z0-9]{1,8}$", LINE_SUFFIX_RE.sub("", word).rstrip("/")))
+    # Letter-initial extension only: `v1.0` / `release/v2.0` are versions/refs, not files.
+    return bool(re.search(r"\.[A-Za-z][A-Za-z0-9]{0,7}$", LINE_SUFFIX_RE.sub("", word).rstrip("/")))
 
 
 def _is_filepath(word):
@@ -70,6 +79,13 @@ def _is_filepath(word):
     if not _is_pathish(word) or (word.startswith("/") and word.count("/") == 1):
         return False
     return word.startswith(("~", "/", "./", "../")) or word.endswith("/") or _has_ext(word)
+
+
+def _is_fileword(word):
+    """A bare filename with a letter-initial extension (`spec.md`, `script.py`) — no slash."""
+    if "/" in word or word.startswith(("~", "./", "../")) or any(c in word for c in PLACEHOLDER):
+        return False
+    return _has_ext(word)
 
 
 def probe(plan, repo=None):
@@ -91,48 +107,66 @@ def probe(plan, repo=None):
     def check_path(tok, word, n):
         p = _resolve(word, repo, plan_dir)
         if not os.path.exists(p):
-            add(tok, n, "MISSING", "no such path (resolved %s) — qualify it with its owning repo, "
+            add(tok, n, "MISSING", "no such path (resolved %s) - qualify it with its owning repo, "
                 "or state its absence in prose" % p)
             return
         st = _git_state(p, repo_top)
         if st:
-            add(tok, n, st, "%s in git — a worktree cut from HEAD will not contain this version; "
+            add(tok, n, st, "%s in git - a worktree cut from HEAD will not contain this version; "
                 "commit it before handoff" % st.lower())
         else:
             add(tok, n, "OK", p)
 
     for n, ln in enumerate(lines, 1):
-        if NEGATION_RE.search(ln) or CREATE_RE.match(ln) or IGNORE_RE.match(ln):
-            continue
-        for tok in TOKEN_RE.findall(ln):
-            words = tok.strip().split()
-            if not words or words[0].startswith("-"):
+        prev = 0
+        for m in TOKEN_RE.finditer(ln):
+            tok = m.group(1)
+            # A negation binds to the token it precedes, not to the whole line: "There is
+            # no `a`" is a stated absence, but "use `b` instead" is a replacement claim.
+            prefix, prev = ln[prev:m.start()], m.end()
+            if "=" in tok or CREATE_RE.match(ln) or IGNORE_RE.match(ln) or NEGATION_RE.search(prefix):
                 continue
-            first = words[0]
-            if first in ignore:
-                continue
-            if len(words) == 1:
-                if _is_filepath(first):
-                    check_path(tok, first, n)
-                continue
-            if _is_pathish(first):
-                check_path(tok, first, n)
-            elif CLI_WORD_RE.match(first):
-                if not shutil.which(first):
-                    add(tok, n, "MISSING", "command %r is not on PATH — probe it "
-                        "(`command -v`) or name the real script by path" % first)
+            for seg in SEG_RE.split(tok):
+                seg = seg.strip()
+                if not seg:
+                    continue
+                words = seg.split()
+                if not words or words[0].startswith("-"):
+                    continue
+                first = words[0]
+                if first in ignore:
                     continue
                 # Only file-shaped args: a bare dir arg is often a destination the command creates.
-                args = [w for w in words[1:] if _is_pathish(w) and _has_ext(w) and not w.startswith("-")]
-                if not args:
-                    add(tok, n, "OK", shutil.which(first))
-                for w in args:
-                    check_path(tok, w, n)
-    # The plan itself travels with the work: untracked = absent from the executor's worktree.
+                args = [w for w in words[1:]
+                        if not w.startswith("-") and (_is_fileword(w) or (_is_pathish(w) and _has_ext(w)))]
+                if len(words) == 1:
+                    if _is_filepath(first) or _is_fileword(first):
+                        check_path(seg, first, n)
+                    continue
+                if _is_pathish(first):
+                    check_path(first, first, n)
+                    for w in args:
+                        check_path(w, w, n)
+                elif CLI_WORD_RE.match(first):
+                    if first in BUILTINS:
+                        add(seg, n, "OK", "shell builtin")
+                    elif not shutil.which(first):
+                        add(seg, n, "MISSING", "command %r is not on PATH - probe it "
+                            "(`command -v`) or name the real script by path" % first)
+                        continue
+                    elif not args:
+                        add(seg, n, "OK", shutil.which(first))
+                    for w in args:
+                        check_path(w, w, n)
+    # The plan itself travels with the work: untracked or dirty means a worktree cut from
+    # HEAD will not contain this version.
     st = _git_state(plan, repo_top)
-    if st == "UNTRACKED":
-        add(plan, 0, st, "the plan itself is untracked — a worktree cut from HEAD will not "
-            "contain it (pass --repo if the plan does not ship with this repo)")
+    if st:
+        add(plan, 0, st, "the plan itself is %s - a worktree cut from HEAD will not contain "
+            "this version (pass --repo if the plan does not ship with this repo)" % st.lower())
+    if repo_top is None:
+        add(plan, 0, "NOGIT", "the plan is outside any git repository - the git state of the "
+            "files it hands over cannot be verified; pass --repo <path>")
     empty = not findings
     failed = [f for f in findings if f["status"] in FAILING]
     return {"plan": plan, "repo": repo, "findings": findings, "empty": empty,
@@ -143,7 +177,7 @@ def render(res):
     out = ["probe: %s (repo %s)" % (res["plan"], res["repo"])]
     for f in res["findings"]:
         if f["status"] != "OK":
-            out.append("  %-9s line %-4s `%s` — %s" % (f["status"], f["line"], f["token"], f["detail"]))
+            out.append("  %-9s line %-4s `%s` - %s" % (f["status"], f["line"], f["token"], f["detail"]))
     ok = sum(1 for f in res["findings"] if f["status"] == "OK")
     if res["empty"]:
         out.append("  FAIL: zero probeable paths or commands — an empty extraction proves nothing")
