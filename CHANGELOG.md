@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.7.1] — 2026-12-15 — probe no longer skips commands with quoted arguments
+
+### Fixed
+- **`lasting-plans probe` skipped every command with a quoted argument.** 2.7.0 treated any
+  backticked token containing a quote as a config value and skipped it whole, so
+  `` `some-tool <dir> "<title>"` `` was never checked — which hid the very defect probe was
+  built to catch (a plan naming a command that does not exist). Quoted text is now blanked
+  instead, so the command and its path arguments are still probed; expressions such as
+  `` `user.name = "x"` `` or `` `a == b` `` are recognised by their operator and skipped.
+
 ## [2.7.0] — 2026-12-14 — probe: authoring-time barrier for plan handoff
 
 ### Added
