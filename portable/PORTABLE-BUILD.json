@@ -177,7 +177,7 @@
     "lib/lasting_plans/library.py": "2d4eab28bd40700bd4d639991e774082fd01cf9f39c6b626c1ad0419e549641b",
     "lib/lasting_plans/metadata.py": "9085aa7bc1a1369a80d774ace435199ba2c3972464a6b7327b2ae9f85609b787",
     "lib/lasting_plans/migrate.py": "eb4909470dd398c48996c621ce230056558a333c5b7d54881dd76ca2c04e0df3",
-    "lib/lasting_plans/probe.py": "42552c614dec4d9443c3eecdd20126929cc7ec15e285f20680de90163a8a3dfe",
+    "lib/lasting_plans/probe.py": "36b344b03a8ae7c2122074f8abceaf55792316aae4827fcacb3a51f7d0e653c5",
     "lib/lasting_plans/recover.py": "18c025489c6b743a6d9c8de2db4e87cc784f0c53ae369e903b71a97ede1eaaf5",
     "lib/lasting_plans/remote.py": "91228f86fdfe3eed14bdbd73c6117679a5688f5db6994894c952cf8687e42991",
     "lib/lasting_plans/repair.py": "7ddc282de992bd92292e92ffbbad1da76b1d41838e60ac065f0b2fd9d53065cf",
@@ -193,7 +193,7 @@
     "skills/lasting-plans/SKILL.md": "1f293fd9891a226f593a7d400aca993feb5ac31899a0dbdc1e747d86bf8c5bc0"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "4d7de45ea9360e4131446010886518929a92e8d1",
+  "source_commit": "ea3914ba22a09280af61e273e91a9132a7b5990b",
   "source_repo": "haiggoh/lasting-plans",
   "transform_version": "1"
 }

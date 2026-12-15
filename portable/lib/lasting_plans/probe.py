@@ -155,9 +155,13 @@ def probe(plan, repo=None):
             # A negation binds to the token it precedes, not to the whole line: "There is
             # no `a`" is a stated absence, but "use `b` instead" is a replacement claim.
             prefix, prev = ln[prev:m.start()], m.end()
-            if ('"' in tok or "'" in tok or CREATE_RE.match(ln) or IGNORE_RE.match(ln)
+            if (CREATE_RE.match(ln) or IGNORE_RE.match(ln)
                     or NEGATION_RE.search(CLAUSE_RE.split(prefix)[-1])):
                 continue
+            # Quoted text is a VALUE (a title, a config string), never a path or command:
+            # blank it instead of skipping the token, or `tool <x> "<title>"` goes unprobed
+            # (2.7.0 regression). `KEY="v"` / `f(...) == "v"` still drop out on their first word.
+            tok = re.sub(r"\"[^\"]*\"|'[^']*'", "_", tok)
             for seg in SEG_RE.split(tok):
                 # a redirect target is created, not claimed - but never split "<placeholder>"
                 seg = re.split(r"\s>>?\s*", seg.strip(), maxsplit=1)[0]
@@ -169,6 +173,8 @@ def probe(plan, repo=None):
                 first = words[0]
                 if first in ignore:
                     continue
+                if len(words) > 1 and words[1] in ("=", "==", "!=", ":=", "+=", "->", "=>"):
+                    continue  # `user.name = "x"`, `a == b`: an expression, not a command
                 args = _args_of(words, ignore)
                 if len(words) == 1:
                     if _is_filepath(first) or _is_fileword(first):
