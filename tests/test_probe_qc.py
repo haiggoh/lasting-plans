@@ -321,3 +321,20 @@ def test_long_dotfile_extensions_are_probed():
         assert _status(res, ".gitignore") == "MISSING"
         assert _status(res, ".editorconfig") == "MISSING"
         assert res["exit"] == 1
+
+def test_command_with_quoted_placeholder_arg_is_probed():
+    # 2.7.1 regression: 2.7.0 skipped EVERY token containing a quote, so the two headline
+    # lines of the real handover-gap v3 plan (`rtc-ship <worktree> ... "<title>"` and
+    # `bin/rtc-ship.sh ... "<title>"`) went unflagged. Quoted values are blanked, not skipped.
+    with tempfile.TemporaryDirectory() as t:
+        repo = _repo(t)
+        p = _plan(repo, "\n".join([
+            'Ship with `rtc-ship-zzq <worktree> <version> "<title>"`.',
+            'Run `bin/rtc-ship-zzq.sh <worktree> 0.10.4 "<title>"`.',
+            'Set `FOO="bar baz"` and call `x(...) == "y"`; edit `hooks/real.py`.',
+        ]) + "\n")
+        res = probe.probe(str(p))
+        got = {(f["line"], f["status"]) for f in res["findings"]}
+        assert (1, "MISSING") in got and (2, "MISSING") in got, res["findings"]
+        assert [f["status"] for f in res["findings"] if f["line"] == 3] == ["OK"], res["findings"]
+        assert res["exit"] == 1
