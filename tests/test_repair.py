@@ -688,6 +688,46 @@ def test_hook_leaves_repair_to_a_live_watcher(home, monkeypatch, running, expect
     assert bool(calls) == expect_repair
 
 
+@pytest.mark.parametrize("running,expect_scan", [(True, False), (False, True)])
+def test_hook_leaves_scan_to_a_live_watcher(home, monkeypatch, running, expect_scan):
+    """2026-12-22: SessionStart hit its 60 s cap 4 times — each Library() load opens every sidecar
+    (681, ~25 ms each while on-access scanning stalls the machine) and the catch-up scan reloads
+    twice more. A live watcher scans on start, on change and on interval, so the hook loads nothing."""
+    from lasting_plans import __version__, scheduler
+    _hook_config(home, {"scheduler_enabled": True})
+    put(src(home) / "a.md", "# a\n")
+    scan()
+    stamp = os.path.join(str(home), "stage")
+    os.makedirs(stamp)
+    with open(os.path.join(stamp, "VERSION"), "w") as f:
+        f.write(__version__)
+    monkeypatch.setattr(scheduler, "supported", lambda: True)
+    monkeypatch.setattr(scheduler, "install_dir", lambda: stamp)
+    monkeypatch.setattr(scheduler, "state", lambda: {"installed": True, "running": running})
+    monkeypatch.setattr(scheduler, "install", lambda lib: (True, "ok"))
+    monkeypatch.setattr(repair, "run", lambda *a, **k: None)
+    loads = []
+    real = engine.load_sidecars
+    monkeypatch.setattr(engine, "load_sidecars", lambda root: loads.append(1) or real(root))
+    monkeypatch.setattr(sys, "argv", ["session-start.py"])
+    assert _load_hook().main() == 0
+    assert bool(loads) == expect_scan
+
+
+def test_hook_fails_open_before_the_harness_cap(home, monkeypatch):
+    """Backstop: whatever stalls the hook, it returns 0 at its own deadline, under the 60 s cap."""
+    _hook_config(home)
+    put(src(home) / "a.md", "# a\n")
+    scan()
+    monkeypatch.setattr(engine, "scan", lambda lib: time.sleep(30))
+    monkeypatch.setattr(sys, "argv", ["session-start.py"])
+    mod = _load_hook()
+    mod.DEADLINE_SECONDS = 1
+    t = time.monotonic()
+    assert mod.main() == 0
+    assert time.monotonic() - t < 5
+
+
 def test_fix_stale_wedge_non_wedge_name_is_refused_not_crashed(home, tmp_path):
     put(src(home) / "a.md", "# a\n")
     scan()

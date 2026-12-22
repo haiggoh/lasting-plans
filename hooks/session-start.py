@@ -11,14 +11,36 @@ Silent when nothing needs saying. Always exits 0: a hook must never block a sess
 """
 import json
 import os
+import signal
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 LIB = os.path.join(os.path.dirname(HERE), "lib")
 sys.path.insert(0, LIB)
 
+DEADLINE_SECONDS = 45  # under hooks.json's 60 s timeout: fail open before the harness cancels us
+
+
+class _Deadline(BaseException):
+    """BaseException so the fail-open `except Exception` blocks below cannot swallow it."""
+
+
+def _expire(*_):
+    raise _Deadline()
+
 
 def main():
+    signal.signal(signal.SIGALRM, _expire)
+    signal.alarm(DEADLINE_SECONDS)
+    try:
+        return _main()
+    except _Deadline:
+        return 0  # the watcher (or the next session) finishes the work; scans are idempotent
+    finally:
+        signal.alarm(0)
+
+
+def _main():
     if len(sys.argv) > 1:
         if sys.argv[1] in ("-h", "--help"):
             print(__doc__.strip())
@@ -34,30 +56,37 @@ def main():
     notes = []
     try:
         cfg = cfgmod.load()
-        lib = engine.Library(cfg)
-        if not os.path.isdir(lib.source):
+        if not os.path.isdir(cfgmod.source_dir(cfg)):
             return 0
-        first = not os.path.isdir(os.path.join(lib.root, ".git"))
+        first = not os.path.isdir(os.path.join(cfgmod.archive_root(cfg), ".git"))
         auto = cfg.get("auto_repair", True)
-        if auto:
-            # a v1 layout must be migrated BEFORE any one-root scan runs, or the
-            # playbook sources would be re-imported as duplicates
-            from lasting_plans import migrate, repair
-            if migrate.needed(cfg):
-                repair.run(lib)
-                lib = engine.Library(cfgmod.load())
-        res = engine.scan(lib)
-        if first:
-            notes.append("set up: plans are now kept in %s (local Git, never deleted by Claude Code's cleanup)"
-                         % cfg["archive_root"])
-        if res.events and first:
-            notes.append("imported %d document(s)" % len(res.events))
-        watcher_live = False
-        if cfg["scheduler_enabled"] and scheduler.supported():
+        scheduled = cfg["scheduler_enabled"] and scheduler.supported()
+        st, staged = {}, None
+        if scheduled:
             stamp = os.path.join(scheduler.install_dir(), "VERSION")
             staged = open(stamp).read().strip() if os.path.exists(stamp) else None
             st = scheduler.state()
-            watcher_live = bool(st.get("running")) and staged == __version__
+        watcher_live = bool(st.get("running")) and staged == __version__
+        from lasting_plans import migrate
+        migrating = auto and migrate.needed(cfg)
+        res = None
+        # a live watcher scans on start, on change and on interval: loading every sidecar here
+        # again (3x per session) blew the 60 s cap when file opens stalled (2026-12-22)
+        if first or migrating or not watcher_live:
+            lib = engine.Library(cfg)
+            if migrating:
+                # a v1 layout must be migrated BEFORE any one-root scan runs, or the
+                # playbook sources would be re-imported as duplicates
+                from lasting_plans import repair
+                repair.run(lib)
+                lib = engine.Library(cfgmod.load())
+            res = engine.scan(lib)
+            if first:
+                notes.append("set up: plans are now kept in %s (local Git, never deleted by Claude Code's cleanup)"
+                             % cfg["archive_root"])
+            if res.events and first:
+                notes.append("imported %d document(s)" % len(res.events))
+        if scheduled:
             if not st.get("installed") or staged != __version__:
                 ok, msg = scheduler.install(LIB)  # stage_code writes the VERSION stamp
                 if ok:
@@ -67,7 +96,7 @@ def main():
                     repair.note_issue("watcher_down", "watcher", "install failed: %s" % msg)
         if auto:
             from lasting_plans import repair
-            if not watcher_live:
+            if res is not None and not watcher_live:
                 # the running watcher repairs after every scan (watch.py); repeating it here
                 # only made the session wait on Git commits
                 out = repair.run(lib, res)
@@ -77,7 +106,7 @@ def main():
                 oldest = min(a.get("first_seen_utc") or "" for a in alerts)[:10]
                 notes.append("⚠ %d problem(s) auto-repair could not fix (since %s) — details: `lasting-plans doctor`"
                              % (len(alerts), oldest))
-        elif res.pending or res.errors:
+        elif res is not None and (res.pending or res.errors):
             notes.append("⚠ %d item(s) pending — run `lasting-plans doctor`" % (len(res.pending) + len(res.errors)))
     except engine.Busy:
         return 0

@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.7.2] — 2026-12-22 — SessionStart no longer hits its 60 s cap
+
+### Fixed
+- **The SessionStart hook ran into its 60 s timeout** (4 sessions, 2026-12-21/22). Each
+  `Library()` load opens every sidecar (681 here); while on-access scanning stalled the machine,
+  each open cost ~25 ms, and the hook loaded the library three times (once itself, twice in the
+  catch-up scan): ~54 s measured. With a live, current watcher the hook now skips the catch-up
+  scan and loads nothing, because the watcher already scans on start, on change and on interval
+  (the same reasoning that dropped the hook's repair pass in 2026-12-13). Measured at the same load:
+  54 s → 5.8 s. A 45 s internal deadline is the backstop: whatever stalls, the hook exits 0
+  before the harness cancels it.
+
 ## [2.7.1] — 2026-12-15 — probe no longer skips commands with quoted arguments
 
 ### Fixed
